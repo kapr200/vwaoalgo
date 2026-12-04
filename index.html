@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webové aplikace — Kompletní ABCD procvičování (1.–10. týden)</title>
+    <!-- Načtení Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Písmo Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Vlastní styly pro plynulé přechody a lepší čitelnost kódu v otázkách */
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background-color: rgba(15, 23, 42, 0.08);
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+        }
+        .dark code {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+    <!-- Horní lišta -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+                    <span class="inline-block w-3 h-3 rounded-full bg-[#17A2A0]"></span>
+                    Webové aplikace — Zkouškový kvíz
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300">Kompletní pokrytí všech 8 prezentací (Principy, UML, UX, FastAPI, Bezpečnost, HTML/Jinja2, CSS, Layout, Responzivita)</p>
+            </div>
+            <div class="flex items-center gap-4 bg-white/10 px-4 py-2 rounded-xl text-sm">
+                <div>
+                    <span class="text-slate-300">Zodpovězeno:</span>
+                    <strong id="stat-answered" class="font-bold text-white">0</strong> / <strong id="stat-total" class="font-bold text-white">0</strong>
+                </div>
+                <div class="h-4 w-px bg-white/20"></div>
+                <div>
+                    <span class="text-slate-300">Úspěšnost:</span>
+                    <strong id="stat-accuracy" class="font-bold text-[#2dd4bf]">0 %</strong>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hlavní obsah -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+        <!-- Ovládací panel: Výběr tématu a režimu -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex-1">
+                    <label for="topic-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                        Filtrovat podle přednášky / tématu
+                    </label>
+                    <select id="topic-select" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#17A2A0] focus:border-[#17A2A0] block p-2.5 font-medium">
+                        <option value="all">Všechny přednášky dohromady (Kompletní databáze otázek)</option>
+                        <option value="1">1. týden: Principy webu, HTTP/HTTPS, Architektury, REST</option>
+                        <option value="2">2. týden: Návrh aplikace — Požadavky, UML (Use Case, ER, Component, Sequence), Role</option>
+                        <option value="3">3. týden: Návrh rozhraní — Wireframy, Hierarchie, Formuláře, Stavové diagramy</option>
+                        <option value="4">4. týden: FastAPI — ASGI/WSGI, Routery, Pydantic, Repozitáře, Dependency Injection</option>
+                        <option value="5">5. týden: Uživatelé, role (RBAC), Hesla (scrypt), JWT, SQL Injection, XSS</option>
+                        <option value="6">6. týden: HTML, Strukturální značky, Formuláře, Šablony Jinja2 (extends, macro)</option>
+                        <option value="7">7. týden: Kaskádové styly (CSS) — Selektory, Specificita, Box model, Jednotky, Proměnné</option>
+                        <option value="8">8.–9. týden: Rozložení stránky — Tok dokumentu, Flexbox, Grid, Positioning, Dropdown</option>
+                        <option value="10">10. týden: Responzivní design, Přístupnost (WCAG, ARIA), Tisk, Základy JS (DOM, dialog)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-end gap-2">
+                    <button id="btn-shuffle" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold rounded-xl transition flex items-center gap-1.5 border border-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Zamíchat otázky
+                    </button>
+                    <button id="btn-reset" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold rounded-xl transition flex items-center gap-1.5 border border-rose-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        Vynulovat pokrok
+                    </button>
+                </div>
+            </div>
+
+            <!-- Režim zobrazení -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs sm:text-sm">
+                <div class="flex items-center gap-4">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="view-mode" value="single" checked class="text-[#17A2A0] focus:ring-[#17A2A0]">
+                        <span class="font-medium text-slate-700">Po jedné otázce (Karty)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="view-mode" value="list" class="text-[#17A2A0] focus:ring-[#17A2A0]">
+                        <span class="font-medium text-slate-700">Všechny otázky pod sebou (Seznam)</span>
+                    </label>
+                </div>
+                <span id="filter-count-badge" class="bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-xs">
+                    Načítám...
+                </span>
+            </div>
+        </section>
+
+        <!-- Kontejner pro Kvíz (Režim po jedné otázce) -->
+        <section id="single-mode-container" class="flex flex-col gap-4">
+            <div id="question-card" class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 transition-all">
+                <!-- Zde se vykreslí aktuální otázka -->
+            </div>
+
+            <!-- Navigace mezi otázkami -->
+            <div class="flex items-center justify-between gap-3">
+                <button id="btn-prev" class="px-5 py-3 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-800 font-semibold rounded-xl border border-slate-300 shadow-sm transition flex items-center gap-2">
+                    ← Předchozí
+                </button>
+                <span id="single-progress-text" class="text-sm font-bold text-slate-600">
+                    Otázka 1 z 100
+                </span>
+                <button id="btn-next" class="px-5 py-3 bg-[#0B2545] hover:bg-[#13315C] disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                    Další →
+                </button>
+            </div>
+        </section>
+
+        <!-- Kontejner pro Kvíz (Režim seznamu všech otázek) -->
+        <section id="list-mode-container" class="hidden flex-col gap-5">
+            <!-- Zde se vykreslí všechny filtrované otázky -->
+        </section>
+
+    </main>
+
+    <!-- Patička -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-5 mt-8 text-center text-xs text-slate-500">
+        <p>Vytvořeno pro přípravu ke zkoušce z předmětu <strong>Webové aplikace</strong> (PEF MENDELU). Pokrývá kompletní učivo ze všech přednášek.</p>
+    </footer>
+
+    <!-- Kompletní databáze otázek a logika aplikace -->
+    <script>
+        /**
+         * Databáze všech otázek pokrývající 100 % učiva ze všech přednášek:
+         * 1_web.pptx, 2_web.pptx, 3_web.pptx, 4_web.pptx, 5_web.pptx, 6_web.pptx, 7_web.pptx, 8_web.pptx, 10_web.pptx
+         */
+        const QUESTIONS_DB = [
+            // =========================================================================
+            // TÝDEN 1: Principy webu, HTTP/HTTPS, Architektury, REST (1_web.pptx)
+            // =========================================================================
+            {
+                id: 1, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaký je zásadní rozdíl mezi statickou webovou stránkou a webovou aplikací?",
+                options: [
+                    "Statická stránka vyžaduje instalaci do operačního systému, webová aplikace běží v prohlížeči.",
+                    "Webová aplikace je interaktivní, generuje obsah na míru, ukládá a zpracovává data na serveru; statická stránka má stejný obsah pro každého.",
+                    "Statická stránka používá protokol HTTPS, zatímco webová aplikace pouze HTTP.",
+                    "Webová aplikace nemůže používat HTML a CSS, je napsána čistě v jazyce Python."
+                ],
+                correct: 1,
+                explanation: "Statická stránka zobrazuje stejný neměnný HTML soubor všem uživatelům. Webová aplikace je interaktivní, zpracovává vstupy, ukládá data (často v relační DB) a obsah generuje dynamicky."
+            },
+            {
+                id: 2, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Co znamená vlastnost protokolu HTTP zvaná 'statelessness' (bezstavovost)?",
+                options: [
+                    "Protokol HTTP neumí přenášet stavové kódy odpovědi (jako 200 nebo 404).",
+                    "Server si mezi jednotlivými požadavky nepamatuje žádný kontext – každý požadavek je izolovaný a musí obsahovat vše potřebné (např. token).",
+                    "Spojení mezi klientem a serverem zůstává otevřené navždy, dokud uživatel nezavře prohlížeč.",
+                    "Server ukládá veškerou historii kliknutí uživatele přímo do hlavičky HTTP odpovědi."
+                ],
+                correct: 1,
+                explanation: "HTTP je bezstavový protokol. Po vyřízení požadavku a odeslání odpovědi server zapomene, kdo se ptal. Kontext (např. přihlášení) se proto přenáší v každém požadavku pomocí cookies nebo tokenů."
+            },
+            {
+                id: 3, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaká je přesná role DNS serveru při zadání adresy www.priklad.cz do prohlížeče?",
+                options: [
+                    "DNS server zašifruje HTTP komunikaci pomocí protokolu TLS.",
+                    "DNS server přeloží doménové jméno na IP adresu cílového webového serveru, aby prohlížeč věděl, kam odeslat HTTP požadavek.",
+                    "DNS server vykoná SQL dotaz do databáze a vrátí prohlížeči hotové HTML.",
+                    "DNS server kontroluje oprávnění (autorizaci) přihlášeného uživatele."
+                ],
+                correct: 1,
+                explanation: "Prohlížeč se nejprve dotáže DNS serveru na IP adresu odpovídající doménovému jménu. Teprve po získání IP adresy naváže spojení přímo s webovým serverem."
+            },
+            {
+                id: 4, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Z jakých částí se skládá struktura HTTP požadavku (HTTP Request) odeslaného z prohlížeče?",
+                options: [
+                    "Pouze z IP adresy serveru a hesla uživatele.",
+                    "Ze startovního řádku (metoda, cesta/URI, verze HTTP), hlaviček (Headers), prázdného řádku a volitelného těla (Body – např. u POST/PUT).",
+                    "Ze stavového kódu 200 OK a HTML kódu stránky.",
+                    "Z SQL dotazu a názvu databázové tabulky."
+                ],
+                correct: 1,
+                explanation: "HTTP požadavek má startovní řádek (např. POST /users HTTP/1.1), hlavičky (Host, Content-Type, Cookie...), oddělovací prázdný řádek a tělo (u GET bývá tělo prázdné)."
+            },
+            {
+                id: 5, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Z jakých částí se skládá struktura HTTP odpovědi (HTTP Response) ze serveru?",
+                options: [
+                    "Ze stavového řádku (verze HTTP, stavový kód, textový popis), hlaviček (Headers), prázdného řádku a těla odpovědi (HTML, JSON, obrázek).",
+                    "Pouze z názvu metody GET nebo POST.",
+                    "Z doménového jména a portu 443.",
+                    "Z Python kódu, který prohlížeč sám zkompiluje."
+                ],
+                correct: 0,
+                explanation: "Server odpovídá stavovým řádkem (např. HTTP/1.1 200 OK), hlavičkami (Content-Type, Set-Cookie, Content-Length...), prázdným řádkem a samotnými daty v těle."
+            },
+            {
+                id: 6, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Které z následujících HTTP metod jsou idempotentní (opakování stejného požadavku vícekrát vede vždy ke stejnému stavu na serveru)?",
+                options: [
+                    "Pouze POST a PATCH",
+                    "GET, PUT a DELETE",
+                    "Všechny HTTP metody jsou idempotentní",
+                    "Pouze GET a POST"
+                ],
+                correct: 1,
+                explanation: "GET (čtení), PUT (úplná náhrada zdroje) a DELETE (smazání) jsou idempotentní. Naopak POST idempotentní není (dvojí odeslání vytvoří dva nové záznamy) a PATCH obecně také ne."
+            },
+            {
+                id: 7, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Co znamená, že je HTTP metoda 'bezpečná' (safe method) a které metody mezi ně patří?",
+                options: [
+                    "Znamená to, že je šifrovaná; patří sem pouze POST.",
+                    "Znamená to, že požadavek pouze čte data a nijak nemění stav na serveru; patří sem GET (a HEAD).",
+                    "Znamená to, že vyžaduje přihlášení administrátora; patří sem DELETE.",
+                    "Znamená to, že nemůže vrátit chybu 404."
+                ],
+                correct: 1,
+                explanation: "Bezpečné metody (GET, HEAD) jsou určeny výhradně pro čtení bez vedlejších účinků na serveru. Nikdy by se přes GET neměla mazat ani upravovat data."
+            },
+            {
+                id: 8, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaký je rozdíl mezi HTTP metodami PUT a PATCH?",
+                options: [
+                    "PUT slouží ke čtení dat, PATCH k jejich smazání.",
+                    "PUT provádí úplnou aktualizaci (nahrazení) zdroje, zatímco PATCH provádí částečnou aktualizaci (mění jen vybraná pole).",
+                    "PUT je nebezpečná metoda bez šifrování, PATCH vyžaduje HTTPS.",
+                    "PATCH je idempotentní, zatímco PUT idempotentní není."
+                ],
+                correct: 1,
+                explanation: "PUT nahrazuje celý zdroj novou reprezentací (je idempotentní), zatímco PATCH aplikuje částečné úpravy na existující zdroj."
+            },
+            {
+                id: 9, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Co znamenají kategorie HTTP stavových kódů 2xx, 3xx, 4xx a 5xx?",
+                options: [
+                    "2xx = Chyba klienta, 3xx = Úspěch, 4xx = Přesměrování, 5xx = Chyba sítě",
+                    "2xx = Úspěch, 3xx = Přesměrování, 4xx = Chyba klienta, 5xx = Chyba serveru",
+                    "2xx = Přesměrování, 3xx = Úspěch, 4xx = Chyba serveru, 5xx = Chyba klienta",
+                    "2xx = Informativní, 3xx = Chyba databáze, 4xx = Úspěch, 5xx = Validace"
+                ],
+                correct: 1,
+                explanation: "2xx označuje úspěšné zpracování (200, 201, 204), 3xx přesměrování (301, 303, 304), 4xx chybu na straně klienta (400, 401, 403, 404, 409, 422) a 5xx chybu na straně serveru (500, 503)."
+            },
+            {
+                id: 10, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Který HTTP stavový kód se správně vrací při úspěšném vytvoření nového záznamu (POST) a který při úspěšném smazání bez těla odpovědi (DELETE)?",
+                options: [
+                    "200 OK pro vytvoření, 404 Not Found pro smazání",
+                    "201 Created pro vytvoření, 204 No Content pro smazání",
+                    "204 No Content pro vytvoření, 201 Created pro smazání",
+                    "301 Moved pro vytvoření, 200 OK pro smazání"
+                ],
+                correct: 1,
+                explanation: "Úspěšný POST vytvářející nový zdroj vrací 201 Created. Úspěšný DELETE, který nevrací žádný obsah v těle, vrací 204 No Content."
+            },
+            {
+                id: 11, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaký je rozdíl mezi HTTP stavovými kódy 400 Bad Request, 404 Not Found, 409 Conflict a 500 Internal Server Error?",
+                options: [
+                    "400 = syntakticky chybný požadavek klienta; 404 = požadovaný zdroj neexistuje; 409 = konflikt se stavem zdroje (např. duplicitní e-mail nebo kolize rezervace); 500 = neočekávaná chyba na straně serveru.",
+                    "400 = server je vypnutý; 404 = chybí heslo; 409 = úspěšné uložení; 500 = stránka byla přesunuta.",
+                    "Všechny tyto kódy znamenají, že uživatel nemá administrátorská práva.",
+                    "409 znamená přesměrování na jinou URL adresu."
+                ],
+                correct: 0,
+                explanation: "400 značí chybný formát požadavku, 404 nenalezený záznam/cestu, 409 byznysový nebo databázový konflikt (např. UNIQUE omezení či překryv termínů) a 500 pád/chybu kódu na serveru."
+            },
+            {
+                id: 12, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Co znamená stavový kód 304 Not Modified?",
+                options: [
+                    "Zdroj na serveru nebyl od posledního stažení změněn – prohlížeč může použít svou uloženou kopii z mezipaměti (cache).",
+                    "Uživatel nemá oprávnění upravovat daný záznam.",
+                    "Stránka byla trvale smazána.",
+                    "Server odmítl spojení kvůli neplatnému certifikátu."
+                ],
+                correct: 0,
+                explanation: "Kód 304 šetří přenesená data: server potvrdí, že kopie v cache prohlížeče je stále aktuální, a neposílá tělo souboru znovu."
+            },
+            {
+                id: 13, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Co zajišťuje protokol HTTPS oproti běžnému HTTP a na jakých standardních portech oba běží?",
+                options: [
+                    "HTTP běží na portu 80 (nešifrovaně); HTTPS běží na portu 443 a přenáší HTTP přes šifrovaný kanál TLS (důvěrnost, integrita a ověření serveru certifikátem).",
+                    "HTTP běží na portu 22; HTTPS běží na portu 21 a komprimuje obrázky.",
+                    "HTTPS ukládá hesla uživatelů přímo do DNS záznamů.",
+                    "Mezi HTTP a HTTPS není žádný bezpečnostní rozdíl."
+                ],
+                correct: 0,
+                explanation: "HTTP používá standardně port 80, HTTPS port 443. TLS vrstva zajišťuje šifrování proti odposlechu, ochranu proti změně dat po cestě a autentizaci serveru."
+            },
+            {
+                id: 14, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaké tři logické vrstvy tvoří klasickou vrstvenou architekturu webové aplikace a jak jim odpovídá vzor MVC?",
+                options: [
+                    "Prezentační (View), Aplikační (Controller), Datová (Model)",
+                    "Databázová (View), Síťová (Model), Hardwarová (Controller)",
+                    "Klientská (Model), Serverová (View), Cloudová (Controller)",
+                    "HTML vrstva (Controller), CSS vrstva (Model), JS vrstva (View)"
+                ],
+                correct: 0,
+                explanation: "Vrstvená architektura se dělí na prezentační vrstvu (UI -> View/Template), aplikační vrstvu (byznys logika -> Controller) a datovou vrstvu (uložení dat -> Model)."
+            },
+            {
+                id: 15, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaký je rozdíl mezi tradiční více-stránkovou aplikací (MPA / SSR) a moderní Single-Page Application (SPA)?",
+                options: [
+                    "V MPA se každá stránka sestavuje v HTML na serveru a při kliknutí na odkaz se načte celá nová stránka; ve SPA prohlížeč stáhne aplikaci jednou a dále komunikuje se serverem přes REST API (JSON) a překresluje jen části stránky.",
+                    "MPA nepoužívá HTML, SPA nepoužívá HTTP.",
+                    "SPA funguje pouze bez připojení k databázi.",
+                    "MPA může mít maximálně jednu stránku, SPA jich má vždy sto."
+                ],
+                correct: 0,
+                explanation: "SSR/MPA vrací ze serveru hotové HTML dokumenty. SPA odděluje frontend a backend, který slouží jako čisté JSON API."
+            },
+            {
+                id: 16, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Který návrh REST API endpointů dodržuje správné principy REST?",
+                options: [
+                    "GET /getAllUsers, POST /createUser, GET /deleteUser?id=5",
+                    "GET /users, POST /users, DELETE /users/5",
+                    "POST /users/get, PUT /users/delete/5, GET /users/update",
+                    "GET /api?action=list_users, POST /api?action=add_user"
+                ],
+                correct: 1,
+                explanation: "V REST API popisuje URI podstatným jménem zdroj (resource, např. /users), zatímco požadovanou akci určuje samotná HTTP metoda (GET, POST, PUT, DELETE)."
+            },
+            {
+                id: 17, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Jaký MIME typ (hlavička Content-Type) se používá při komunikaci ve formátu JSON a jaký při odesílání běžného HTML formuláře?",
+                options: [
+                    "JSON: application/json; HTML formulář: application/x-www-form-urlencoded (nebo multipart/form-data při nahrávání souborů).",
+                    "JSON: text/html; HTML formulář: application/xml.",
+                    "JSON: text/plain; HTML formulář: image/png.",
+                    "Oba používají application/octet-stream."
+                ],
+                correct: 0,
+                explanation: "REST API komunikuje pomocí application/json, klasické HTML formuláře odesílají data jako application/x-www-form-urlencoded nebo multipart/form-data."
+            },
+            {
+                id: 18, topic: "1", topicName: "1. týden: Principy webu & HTTP",
+                question: "Který protokol slouží pro přenos elektronické pošty (odesílání a stahování) a který pro IoT komunikaci?",
+                options: [
+                    "E-mail: SMTP, POP3, IMAP; IoT: MQTT",
+                    "E-mail: FTP, SSH; IoT: HTTP",
+                    "E-mail: UDP, TCP; IoT: SMTP",
+                    "E-mail: MQTT; IoT: IMAP"
+                ],
+                correct: 0,
+                explanation: "E-mail využívá protokoly SMTP, POP3 a IMAP, přenos souborů FTP, vzdálený přístup SSH a IoT komunikace protokol MQTT."
+            },
+
+            // =========================================================================
+            // TÝDEN 2: Návrh aplikace — UML, Požadavky, ER, Role (2_web.pptx)
+            // =========================================================================
+            {
+                id: 19, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jaký je hlavní rozdíl mezi funkčními (FR) a nefunkčními (NFR) požadavky?",
+                options: [
+                    "Funkční požadavky píší programátoři, nefunkční zadavatel.",
+                    "Funkční požadavky říkají, CO systém dělá (např. vloží zboží do košíku); nefunkční říkají, JAK DOBŘE to dělá (rychlost, bezpečnost, dostupnost).",
+                    "Funkční požadavky jsou povinné, nefunkční požadavky se nikdy neimplementují.",
+                    "Funkční požadavky se týkají databáze, nefunkční pouze CSS stylů."
+                ],
+                correct: 1,
+                explanation: "Funkční požadavky (FR) definují konkrétní funkce systému (co má dělat). Nefunkční požadavky (NFR) definují kvalitativní parametry a omezení (odezva do 2 s, zabezpečení, kapacita)."
+            },
+            {
+                id: 20, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Co znamená priorizace požadavků metodou MoSCoW (Must-have, Should-have, Nice-to-have)?",
+                options: [
+                    "Must-have = jádro funkčnosti bez něhož projekt nedává smysl; Should-have = důležité, ale systém zpočátku funguje i bez něj; Nice-to-have = příjemný bonus.",
+                    "Must-have = funkce pro administrátora; Should-have = funkce pro běžného uživatele; Nice-to-have = funkce pro nepřihlášeného hosta.",
+                    "Rozdělení úkolů podle programovacích jazyků (Python, SQL, HTML).",
+                    "Prioritizace podle rychlosti načítání stránky."
+                ],
+                correct: 0,
+                explanation: "Priorizace od začátku zajišťuje, že při pevném termínu odevzdání bude hotové jádro systému (Must-have) a případně se nestihnou jen nejméně důležité bonusy (Nice-to-have)."
+            },
+            {
+                id: 21, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Který UML diagram odpovídá na otázku: 'Kdo se systémem pracuje a co s ním chce dělat?'",
+                options: [
+                    "ER diagram",
+                    "Use case diagram (diagram případů užití)",
+                    "Component diagram",
+                    "Sequence diagram"
+                ],
+                correct: 1,
+                explanation: "Use case diagram zachycuje aktéry (role) vně hranic systému a případy užití (sloveso + cíl) uvnitř systému."
+            },
+            {
+                id: 22, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jaký je rozdíl mezi vztahy «include» a «extend» v Use case diagramu?",
+                options: [
+                    "«include» znamená volitelné rozšíření za určité podmínky; «extend» znamená povinnou součást.",
+                    "«include» znamená, že use case VŽDY vyžaduje jiný use case (např. vytvoření rezervace vždy zahrnuje ověření dostupnosti); «extend» rozšiřuje jiný use case jen volitelně za určité podmínky (např. zobrazení alternativ, když je obsazeno).",
+                    "«include» se používá jen pro administrátory, «extend» pro běžné uživatele.",
+                    "Mezi těmito vztahy není žádný rozdíl, jde o synonyma."
+                ],
+                correct: 1,
+                explanation: "«include» je povinné vložení (vždy se provede), zatímco «extend» je podmíněné rozšíření (provede se jen při splnění podmínky, např. chybová větev)."
+            },
+            {
+                id: 23, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Co vyjadřuje pojem 'Actor' v Use case diagramu a kde se v diagramu kreslí?",
+                options: [
+                    "Konkrétní fyzickou osobu (např. Jan Novák) umístěnou uvnitř obdélníku systému.",
+                    "Roli, kterou uživatel (nebo externí systém) při interakci se systémem zastává, umístěnou VŽDY vně hranic systému (obdélníku).",
+                    "Databázovou tabulku.",
+                    "Tlačítko v uživatelském rozhraní."
+                ],
+                correct: 1,
+                explanation: "Actor představuje roli (nikoli konkrétní osobu) a kreslí se vždy vně obdélníku reprezentujícího hranice systému (System boundary)."
+            },
+            {
+                id: 24, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jaký je standardní formát uživatelského příběhu (User Story) a jak se mapuje na Use Case?",
+                options: [
+                    "'Jako [role] chci [cíl], abych [přínos].' -> Role = Actor, Cíl (sloveso) = Use case, Přínos = ověření smysluplnosti.",
+                    "'Když [událost], pak [akce] v databázi [tabulka].'",
+                    "'Systém musí podporovat [technologie] do [datum].'",
+                    "'Uživatel [jméno] má heslo [hash] a roli [role].'"
+                ],
+                correct: 0,
+                explanation: "Šablona 'Jako [role] chci [cíl], abych [přínos]' přímo definuje aktéra (role), případ užití (cíl vyjádřený slovesem) i byznysovou hodnotu."
+            },
+            {
+                id: 25, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jak se při návrhu ER diagramu z uživatelského příběhu hledají kandidáti na entity a vztahy?",
+                options: [
+                    "Přídavná jména jsou entity, příslovce jsou vztahy.",
+                    "Podstatná jména jsou kandidáti na entity (např. uživatel, rezervace, zdroj), slovesa jsou kandidáti na vztahy (vytváří, patří k).",
+                    "Slovesa jsou entity, podstatná jména jsou primární klíče.",
+                    "Entity se určují podle počtu tlačítek ve wireframu."
+                ],
+                correct: 1,
+                explanation: "Analýzou textu příběhů získáváme z podstatných jmen entity a jejich atributy, ze sloves pak vazby (vztahy) mezi nimi."
+            },
+            {
+                id: 26, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jak se v relační databázi (ER diagramu) rozkládá vztah typu M:N (mnoho ku mnoha), například mezi tabulkami Uživatel a Role?",
+                options: [
+                    "Do tabulky Uživatel se uloží seznam rolí oddělený čárkami.",
+                    "Vytvoří se samostatná vazební (spojovací) tabulka, která má dva vztahy 1:N směrem k původním entitám (obsahuje jejich cizí klíče, případně další atributy vztahu jako datum platnosti).",
+                    "Vztah M:N se v relační databázi musí zakázat.",
+                    "Obě tabulky se sloučí do jedné obří tabulky."
+                ],
+                correct: 1,
+                explanation: "Relační databáze neumí přímý vztah M:N bez vazební tabulky. Vazební tabulka rozloží M:N na dva vztahy 1:N a navíc umožňuje přidat atributy vazby (např. platne_od)."
+            },
+            {
+                id: 27, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "K čemu slouží Component diagram a Sequence diagram?",
+                options: [
+                    "Component diagram ukazuje, z jakých samostatných částí se systém skládá a jak jsou propojeny přes rozhraní; Sequence diagram ukazuje průběh konkrétní interakce v čase (krok po kroku shora dolů).",
+                    "Component diagram popisuje barvy a fonty; Sequence diagram popisuje SQL tabulky.",
+                    "Oba diagramy slouží výhradně k návrhu responzivního CSS.",
+                    "Component diagram ukazuje časovou osu; Sequence diagram ukazuje kardinalitu 1:N."
+                ],
+                correct: 0,
+                explanation: "Component diagram zachycuje statickou strukturu komponent a jejich rozhraní (včetně externích API jako LLM či platební brána). Sequence diagram zachycuje dynamický tok zpráv v čase (čas plyne shora dolů)."
+            },
+            {
+                id: 28, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Jak se v ER diagramu správně modeluje situace, kdy jeden uživatel může mít různé role k různým dílčím zdrojům/projektům (např. na Projektu A je Admin, na Projektu B Čtenář)?",
+                options: [
+                    "Přidá se sloupec 'role' přímo do tabulky Uživatel.",
+                    "Vytvoří se vazební tabulka (např. Uzivatel_Role_Zdroj) s cizími klíči uzivatel_id, role_id a zdroj_id, čímž se vyřeší kontextové oprávnění.",
+                    "Pro každý projekt se založí uživateli nový účet s jiným e-mailem.",
+                    "Role se uloží pouze do prohlížeče uživatele do localStorage."
+                ],
+                correct: 1,
+                explanation: "Pokud role závisí na konkrétním zdroji (projekt, repozitář, board), váže se oprávnění na trojici (uživatel, role, zdroj) prostřednictvím vazební tabulky."
+            },
+            {
+                id: 29, topic: "2", topicName: "2. týden: Návrh aplikace & UML",
+                question: "Proč je pro rezervační systém vhodnější relační databáze než NoSQL?",
+                options: [
+                    "NoSQL databáze neumí ukládat datum a čas.",
+                    "Relační databáze nabízí pevnou strukturu známých entit a vztahů a především transakční konzistenci, která zabrání kolizi dvou současných rezervací.",
+                    "Relační databáze nevyžaduje žádný návrh předem.",
+                    "NoSQL databáze nefungují s jazykem Python."
+                ],
+                correct: 1,
+                explanation: "Rezervační systém má pevně dané entity (Uživatel, Zdroj, Rezervace) a kritický požadavek na transakční konzistenci (dvě rezervace nesmí kolidovat), což je doména relačních DB."
+            },
+
+            // =========================================================================
+            // TÝDEN 3: Návrh rozhraní — Wireframy, Hierarchie, Formuláře (3_web.pptx)
+            // =========================================================================
+            {
+                id: 30, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Co řeší drátěný model (wireframe) a co naopak záměrně NEŘEŠÍ?",
+                options: [
+                    "Řeší barvy, fonty a ikonografii; neřeší rozložení prvků.",
+                    "Řeší rozložení prvků na obrazovce, jejich pořadí a změny podle stavu; neřeší barvy, fonty, branding ani konkrétní grafiku.",
+                    "Řeší optimalizaci SQL dotazů; neřeší uživatelské role.",
+                    "Řeší responzivní CSS media queries; neřeší strukturu obrazovky."
+                ],
+                correct: 1,
+                explanation: "Wireframe je zjednodušené schéma (mid-fi), které ověřuje rozvržení, tok a hierarchii bez rozptylování barvami a grafikou."
+            },
+            {
+                id: 31, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Jaký je rozdíl mezi úrovněmi detailu wireframu: Lo-fi (nízká věrnost), Mid-fi (střední věrnost) a Hi-fi (vysoká věrnost)?",
+                options: [
+                    "Lo-fi = rychlý náčrt tužkou na papír; Mid-fi = strukturované černobílé/šedé schéma se skutečnými popisky prvků (např. v draw.io); Hi-fi = plně grafický vizuální návrh s barvami, fonty a ikonami.",
+                    "Lo-fi = hotový HTML kód; Mid-fi = SQL databáze; Hi-fi = Python server.",
+                    "Rozdíl je pouze v rozlišení monitoru.",
+                    "Mid-fi se kreslí až po spuštění aplikace do ostrého provozu."
+                ],
+                correct: 0,
+                explanation: "Postup od Lo-fi přes Mid-fi k Hi-fi umožňuje nejprve levně otestovat strukturu a rozložení a teprve potom řešit vizuální styl."
+            },
+            {
+                id: 32, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Co je to 'Persona' v návrhu uživatelského rozhraní?",
+                options: [
+                    "Tabulka v databázi obsahující hesla uživatelů.",
+                    "Vymyšlený, ale realistický typický uživatel (jméno, role, cíl, znalosti, zařízení a prostředí), na kterého při návrhu myslíme.",
+                    "Grafický motiv (téma) webové stránky.",
+                    "Typ HTTP hlavičky pro identifikaci prohlížeče."
+                ],
+                correct: 1,
+                explanation: "Persona pomáhá návrháři vcítit se do reálných podmínek uživatele (např. technik Petr v suterénu s rukavicemi na mobilu vs. pracovník u velkého monitoru)."
+            },
+            {
+                id: 33, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Jaký je minimální kontrastní poměr podle standardu WCAG 2.2 (úroveň AA) pro běžný text a jaký pro velký text a ovládací prvky?",
+                options: [
+                    "Běžný text alespoň 4,5 : 1; velký text a ovládací prvky alespoň 3 : 1.",
+                    "Běžný text alespoň 2 : 1; velký text alespoň 1,5 : 1.",
+                    "Pro veškerý text vždy přesně 21 : 1.",
+                    "Kontrast se neřeší, pokud je text napsán tučně."
+                ],
+                correct: 0,
+                explanation: "WCAG AA vyžaduje kontrast alespoň 4,5 : 1 pro běžný text a 3 : 1 pro velký text a hranice ovládacích prvků (tlačítka, rámečky inputů)."
+            },
+            {
+                id: 34, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Jakými třemi hlavními nástroji vytváříme vizuální hierarchii i v černobílém wireframu?",
+                options: [
+                    "Animacemi, stíny a zvuky.",
+                    "Velikostí (větší = důležitější), kontrastem (tmavší/výraznější vystoupí) a pozicí (nahoře a vlevo = dřív).",
+                    "Použitím patkového písma, kurzívy a podtržení.",
+                    "Počtem sloupců v databázi."
+                ],
+                correct: 1,
+                explanation: "Vizuální váha a pořadí čtení se řídí velikostí prvku, jeho kontrastem vůči okolí a pozicí na stránce."
+            },
+            {
+                id: 35, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Co znamená Gestalt princip blízkosti (Proximity) v návrhu uživatelského rozhraní?",
+                options: [
+                    "Prvky, které jsou blízko u sebe, vnímá lidský mozek jako související skupinu (např. popisek label musí být těsně u svého inputu a dále od předchozího pole).",
+                    "Všechna tlačítka musí být v pravém horním rohu obrazovky.",
+                    "Text musí být vždy zarovnán na střed.",
+                    "Obrázky se musí načítat ze stejného serveru."
+                ],
+                correct: 0,
+                explanation: "Zákon blízkosti určuje, že mezery (whitespace) sdružují související informace a oddělují nesouvisející bloky bez nutnosti kreslit všude čáry a rámečky."
+            },
+            {
+                id: 36, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Kdy oko uživatele čte stránku podle vzoru F (F-pattern) a kdy podle vzoru Z (Z-pattern)?",
+                options: [
+                    "F-pattern u jednoduchých přihlašovacích formulářů; Z-pattern u dlouhých článků.",
+                    "F-pattern u textově bohatých stránek (blogy, dokumentace, výpisy); Z-pattern u jednoduchých, cílených stránek (landing page, přihlášení).",
+                    "F-pattern na mobilu; Z-pattern pouze na tabletu.",
+                    "Oba vzory platí pouze pro jazyky psané zprava doleva."
+                ],
+                correct: 1,
+                explanation: "U stránek s hodně textem oko skenuje horní řádky a pak sjíždí po levém okraji (tvar F). U vzdušných stránek s málo prvky přejíždí zleva doprava, šikmo dolů a opět doprava (tvar Z)."
+            },
+            {
+                id: 37, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Co říká 'Pravidlo tří kliků' v informační architektuře?",
+                options: [
+                    "Uživatel se musí po třech kliknutích automaticky odhlásit.",
+                    "Klíčová informace by měla být dostupná maximálně ve třech krocích (kliknutích) od úvodní stránky.",
+                    "Každé tlačítko musí být kliknuto třikrát pro potvrzení.",
+                    "Navigace smí obsahovat maximálně tři odkazy."
+                ],
+                correct: 1,
+                explanation: "Informační architektura má kopírovat mentální model uživatele a umožnit mu dostat se ke klíčové informaci nejvýše na tři kliknutí."
+            },
+            {
+                id: 38, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Jaké jsou zásady správného návrhu formulářů a chybových hlášení?",
+                options: [
+                    "Používat jen placeholder místo labelu a vypsat obecnou chybu 'Chyba formuláře'.",
+                    "Vždy mít viditelný <label> nad polem, rozlišovat primární a sekundární akci, psát konkrétní srozumitelné chyby přímo u příslušného pole a po chybě nesmazat již vyplněná data.",
+                    "Schovat povinná pole až po odeslání.",
+                    "Používat pro odeslání formuláře vždy šedé nevýrazné tlačítko."
+                ],
+                correct: 1,
+                explanation: "Placeholder po napsání znaku zmizí, proto nenahrazuje label. Dobrý formulář zachovává vyplněné hodnoty při chybě a přesně říká, co a jak opravit."
+            },
+            {
+                id: 39, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Proč nestačí validovat formulářová data pouze na straně klienta (client-side v prohlížeči) a musí být vždy i server-side validace?",
+                options: [
+                    "Client-side validace nefunguje na počítačích s Windows.",
+                    "Validaci v prohlížeči (HTML5/JS) může uživatel vypnout nebo obejít a poslat požadavek přímo na API (např. přes curl nebo Postman).",
+                    "Server-side validace je rychlejší než client-side validace.",
+                    "Client-side validace neumí kontrolovat délku textu."
+                ],
+                correct: 1,
+                explanation: "Client-side validace slouží jen pro okamžitý komfort uživatele. Bezpečnost a integritu dat zaručuje výhradně server-side validace před uložením do DB."
+            },
+            {
+                id: 40, topic: "3", topicName: "3. týden: Návrh rozhraní & UX",
+                question: "Jaký je vztah mezi Sequence diagramem (2. týden) a Stavovým diagramem rozhraní (3. týden)?",
+                options: [
+                    "Sequence diagram ukazuje komunikaci mezi komponentami systému (Frontend -> Backend -> DB); stavový diagram rozhraní ukazuje, co v jednotlivých fázích vidí a prožívá uživatel (např. prázdný stav, načítání, chyba, úspěch).",
+                    "Stavový diagram nahrazuje databázi.",
+                    "Sequence diagram se kreslí až po naprogramování aplikace.",
+                    "Jsou to dva názvy pro tentýž diagram."
+                ],
+                correct: 0,
+                explanation: "Oba diagramy popisují tutéž interakci z jiného pohledu: Sequence diagram technicky mezi komponentami, stavový diagram rozhraní z pohledu stavů UI pro uživatele."
+            },
+
+            // =========================================================================
+            // TÝDEN 4: FastAPI — ASGI, Routery, Pydantic, Repozitáře, Depends (4_web.pptx)
+            // =========================================================================
+            {
+                id: 41, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Ze kterých dvou hlavních knihoven se skládá framework FastAPI?",
+                options: [
+                    "Flask (webová část) a SQLAlchemy (databázová část)",
+                    "Starlette (webová část / ASGI) a Pydantic (datová část / validace a serializace)",
+                    "Django (šablony) a Requests (HTTP klient)",
+                    "Jinja2 (routování) a SQLite3 (validace)"
+                ],
+                correct: 1,
+                explanation: "FastAPI spojuje knihovnu Starlette (směrování, HTTP, ASGI) a Pydantic (validace a převod dat na základě typových anotací Pythonu)."
+            },
+            {
+                id: 42, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jaký je rozdíl mezi rozhraními WSGI a ASGI?",
+                options: [
+                    "WSGI je novější rozhraní pro FastAPI; ASGI je zastaralé rozhraní pro Flask.",
+                    "WSGI (např. Flask) obsluhuje jeden požadavek jedním vláknem synchronně; ASGI (FastAPI, server uvicorn) podporuje asynchronní zpracování a trvalá obousměrná spojení (WebSocket).",
+                    "WSGI slouží pro připojení k SQLite; ASGI pro připojení k PostgreSQL.",
+                    "Rozdíl je pouze v operačním systému (Windows vs. Linux)."
+                ],
+                correct: 1,
+                explanation: "FastAPI běží na moderním rozhraní ASGI (Asynchronous Server Gateway Interface) a spouští se serverem uvicorn."
+            },
+            {
+                id: 43, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Proč se standardní knihovnou sqlite3 definujeme endpointy ve FastAPI pomocí obyčejného 'def' a NIKOLI 'async def'?",
+                options: [
+                    "FastAPI neumí klíčové slovo async def.",
+                    "Knihovna sqlite3 je blokující a neumí 'await' – v 'async def' by jediný dotaz do DB zablokoval hlavní smyčku a ostatní požadavky by musely čekat ve frontě. Obyčejné 'def' FastAPI spustí ve vlákně z fondu vláken.",
+                    "Obyčejné 'def' automaticky šifruje databázi.",
+                    "async def funguje jen pro metodu POST, ne pro GET."
+                ],
+                correct: 1,
+                explanation: "Blokující volání (jako sqlite3) uvnitř 'async def' zablokuje event loop pro všechny souběžné uživatele. Proto pro blokující operace používáme klasické 'def'."
+            },
+            {
+                id: 44, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jaké jsou odpovědnosti jednotlivých vrstev/souborů ve strukturované FastAPI aplikaci (routers/, schemas.py, repositories/, database.py)?",
+                options: [
+                    "Routery řeší SQL; Repozitáře vrací HTTP 404; Schémata otevírají spojení s DB.",
+                    "Routery řeší HTTP (cesty, stavové kódy, volání repozitářů – žádné SQL); Schémata popisují tvar a validaci dat (Pydantic); Repozitáře obsahují čisté SQL dotazy (neznají HTTP); database.py řídí spojení.",
+                    "Všechno musí být v jednom souboru main.py, jinak FastAPI nefunguje.",
+                    "Repozitáře generují HTML šablony a router je ukládá do databáze."
+                ],
+                correct: 1,
+                explanation: "Zásada Separation of concerns: Router neřeší SQL, Repozitář nezná HTTP (nevrací HTTPException 404, ale None), Schémata neznají databázi."
+            },
+            {
+                id: 45, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Proč rozdělujeme Pydantic modely zvlášť pro vstup (např. MistnostIn / MistnostCreate) a zvlášť pro výstup (MistnostOut)?",
+                options: [
+                    "Protože vstupní model nemá 'id' ani automaticky generovaná pole (vytvoří je až DB), zatímco výstupní model obsahuje 'id' a naopak skrývá citlivé sloupce (např. hash hesla).",
+                    "Protože Pydantic neumí v jednom souboru definovat více než tři pole.",
+                    "Vstupní model se používá jen pro GET a výstupní jen pro DELETE.",
+                    "Jde jen o kosmetický zvyk bez praktického významu."
+                ],
+                correct: 0,
+                explanation: "Klient při vytváření záznamu nezná jeho budoucí primární klíč 'id', ale při čtení záznamu ho potřebuje. Naopak výstupní model chrání citlivé údaje."
+            },
+            {
+                id: 46, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "K čemu slouží funkce 'Field(...)' v Pydantic schématu (např. kapacita: int = Field(..., gt=0, le=500))?",
+                options: [
+                    "Vytvoří nové vstupní pole v HTML formuláři.",
+                    "Umožňuje nastavit podrobná validační omezení (povinnost pomocí '...', minimální/maximální hodnotu gt/ge/lt/le, délku řetězce min_length/max_length, regulární výraz pattern) a popis do dokumentace.",
+                    "Slouží k připojení k externí databázi.",
+                    "Převede celé číslo na textový řetězec."
+                ],
+                correct: 1,
+                explanation: "Field rozšiřuje typové anotace o konkrétní doménová omezení. Trojtečka '...' znamená, že pole je povinné a nemá výchozí hodnotu."
+            },
+            {
+                id: 47, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jak FastAPI rozliší Path parametr, Query parametr a Request Body (tělo požadavku) v podpisu funkce endpointu?",
+                options: [
+                    "Podle pořadí parametrů v závorce.",
+                    "Path parametr má stejné jméno jako proměnná v cestě ({mistnost_id}); Body je argument typu Pydantic schéma; obyčejný skalární argument, který není v cestě, je Query parametr.",
+                    "Všechny parametry se musí načítat ručně přes objekt Request.",
+                    "Query parametry musí začínat podtržítkem."
+                ],
+                correct: 1,
+                explanation: "FastAPI analyzuje podpis funkce: shoda s {nazev} v URL = path parametr; typ odvozený od BaseModel = JSON tělo; ostatní základní typy = query parametry za otazníkem."
+            },
+            {
+                id: 48, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jaký HTTP stavový kód vrátí FastAPI automaticky, pokud příchozí JSON data nesplňují pravidla definovaná v Pydantic schématu (např. záporné číslo nebo chybějící pole)?",
+                options: [
+                    "401 Unauthorized",
+                    "404 Not Found",
+                    "422 Unprocessable Entity",
+                    "500 Internal Server Error"
+                ],
+                correct: 2,
+                explanation: "Při selhání validace v Pydanticu se funkce endpointu vůbec nezavolá a FastAPI automaticky vrátí klientovi 422 Unprocessable Entity s detailem chyby (loc, msg, type)."
+            },
+            {
+                id: 49, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "K čemu slouží parametr 'response_model=MistnostOut' u dekorátoru endpointu (např. @router.get(..., response_model=MistnostOut))?",
+                options: [
+                    "Slouží pouze k vygenerování SQL tabulky v databázi.",
+                    "Validuje odchozí data, odfiltruje pole, která v modelu nejsou (ochrana proti úniku např. hashe hesla) a vytvoří dokumentaci odpovědi ve Swaggeru.",
+                    "Přinutí prohlížeč uložit odpověď do mezipaměti na 24 hodin.",
+                    "Slouží k ověření hesla uživatele."
+                ],
+                correct: 1,
+                explanation: "response_model funguje jako výstupní filtr a kontrakt: i kdyby funkce vrátila slovník s tajnými údaji (heslo_hash), klient dostane jen pole definovaná ve výstupním schématu."
+            },
+            {
+                id: 50, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Na jaké URL adrese FastAPI automaticky generuje interaktivní dokumentaci Swagger UI a na jaké ReDoc?",
+                options: [
+                    "Swagger UI na '/docs', ReDoc na '/redoc' (a strojový popis OpenAPI na '/openapi.json').",
+                    "Swagger UI na '/admin', ReDoc na '/sql'.",
+                    "Dokumentace se generuje pouze v placené verzi.",
+                    "Na '/index.html' a '/style.css'."
+                ],
+                correct: 0,
+                explanation: "FastAPI z typových anotací a Pydantic schémat automaticky generuje schéma OpenAPI a zpřístupňuje ho přes /docs a /redoc."
+            },
+            {
+                id: 51, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Proč je při připojování k SQLite v Pythonu nutné nastavit 'conn.row_factory = dict_factory' a spustit 'PRAGMA foreign_keys = ON'?",
+                options: [
+                    "dict_factory převede řádky z n-tic (tuple) na slovníky {sloupec: hodnota} pro Pydantic; PRAGMA zapne kontrolu cizích klíčů, kterou má SQLite ve výchozím stavu vypnutou.",
+                    "dict_factory zašifruje databázi; PRAGMA zrychlí vyhledávání.",
+                    "Bez těchto příkazů nelze v SQLite používat příkaz SELECT.",
+                    "Oba příkazy slouží k automatickému mazání starých záznamů."
+                ],
+                correct: 0,
+                explanation: "SQLite vrací standardně n-tice (tuple) a nekontroluje cizí klíče. dict_factory vytvoří slovníky pro snadnou serializaci a PRAGMA vynutí referenční integritu."
+            },
+            {
+                id: 52, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jaký je rozdíl mezi metodami kurzoru 'cursor.fetchone()' a 'cursor.fetchall()' v Pythonu (sqlite3)?",
+                options: [
+                    "fetchone() vrátí jeden řádek (slovník) nebo None, pokud nic nebylo nalezeno; fetchall() vrátí seznam (list) všech nalezených řádků (nebo prázdný seznam []).",
+                    "fetchone() smaže první řádek; fetchall() smaže celou tabulku.",
+                    "fetchone() funguje jen pro čísla; fetchall() jen pro texty.",
+                    "Mezi nimi není žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "Pro dotazy podle primárního klíče (WHERE id = ?) používáme fetchone(), pro výpisy kolekcí používáme fetchall()."
+            },
+            {
+                id: 53, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jak funguje Dependency Injection (Depends) v kombinaci s příkazem 'yield' u funkce get_db()?",
+                options: [
+                    "Funkce otevře spojení, předá ho přes 'yield' endpointu, a po skončení endpointu (v bloku try/except/finally) provede commit (při úspěchu) nebo rollback (při chybě) a spojení vždy zavře.",
+                    "Příkaz yield ukončí celou aplikaci po prvním požadavku.",
+                    "Depends slouží pouze k importování CSS souborů.",
+                    "Funkce s yield se zavolá až poté, co klient obdrží odpověď."
+                ],
+                correct: 0,
+                explanation: "Dependency injection s yield umožňuje bezpečně spravovat životní cyklus prostředků: otevření před endpointem, transakční commit/rollback po něm a zaručené uzavření ve finally."
+            },
+            {
+                id: 54, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Co znamená zápis 'Db = Annotated[sqlite3.Connection, Depends(get_db)]' v FastAPI?",
+                options: [
+                    "Vytvoří novou databázovou tabulku s názvem Db.",
+                    "Vytvoří znovupoužitelný typový alias, díky kterému stačí v parametrech endpointů psát jen 'db: Db' místo opakování dlouhého zápisu Depends(get_db).",
+                    "Zakáže přístup k databázi pro nepřihlášené uživatele.",
+                    "Převede databázové spojení na formát JSON."
+                ],
+                correct: 1,
+                explanation: "Annotated umožňuje spojit datový typ s metadaty pro FastAPI (Depends). Vytvořením aliasu (např. Db, CurrentUser, MistnostOr404) zpřehledníme podpisy funkcí."
+            },
+            {
+                id: 55, topic: "4", topicName: "4. týden: FastAPI & Architektura",
+                question: "Jakým způsobem v FastAPI endpointu vyvoláme řízenou HTTP chybu (např. 404 Not Found), když repozitář vrátí None?",
+                options: [
+                    "return 404",
+                    "raise HTTPException(status_code=404, detail='Záznam nebyl nalezen')",
+                    "print('Chyba 404')",
+                    "sys.exit(404)"
+                ],
+                correct: 1,
+                explanation: "Vyhozením výjimky HTTPException FastAPI okamžitě přeruší vykonávání endpointu a odešle klientovi odpovídající stavový kód a JSON detail."
+            },
+
+            // =========================================================================
+            // TÝDEN 5: Uživatelé, role, hesla, JWT, SQL Injection, XSS (5_web.pptx)
+            // =========================================================================
+            {
+                id: 56, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Jaký je přesný rozdíl mezi autentizací a autorizací a jaké HTTP kódy jim odpovídají?",
+                options: [
+                    "Autentizace = 'Co smíš dělat?' (403 Forbidden); Autorizace = 'Kdo jsi?' (401 Unauthorized).",
+                    "Autentizace = 'Kdo jsi?' (ověření identity -> chyba 401 Unauthorized); Autorizace = 'Co smíš dělat?' (ověření oprávnění -> chyba 403 Forbidden).",
+                    "Autentizace se dělá v prohlížeči, autorizace v databázi.",
+                    "Oba pojmy znamenají totéž a vrací kód 400 Bad Request."
+                ],
+                correct: 1,
+                explanation: "Nejprve probíhá autentizace (kdo volá – pokud nevíme, vracíme 401). Následuje autorizace (má přihlášený uživatel právo na tuto akci – pokud ne, vracíme 403)."
+            },
+            {
+                id: 57, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Proč se při neúspěšném přihlášení vrací obecná hláška 'Neplatný e-mail nebo heslo' místo rozlišení 'Tento e-mail neexistuje' vs. 'Špatné heslo'?",
+                options: [
+                    "Abychom útočníkovi neprozradili, které e-mailové adresy jsou v systému registrované (ochrana proti enumeraci účtů).",
+                    "Protože databáze neumí rozlišit, zda selhal e-mail nebo heslo.",
+                    "Protože delší chybová hláška zpomaluje síť.",
+                    "Z důvodu omezení délky řetězce v HTML."
+                ],
+                correct: 0,
+                explanation: "Pokud by aplikace hlásila 'Špatné heslo', útočník by získal jistotu, že daný e-mail v systému existuje, a mohl by se zaměřit na hádání jeho hesla."
+            },
+            {
+                id: 58, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Proč se při ukládání hesel do databáze používá 'sůl' (salt) a záměrně pomalá funkce (např. scrypt)?",
+                options: [
+                    "Sůl zkracuje délku hesla v databázi; scrypt komprimuje text.",
+                    "Náhodná sůl zajistí, že dva uživatelé se stejným heslem mají různý hash (brání hádání pro všechny najednou); pomalá paměťově náročná funkce scrypt výrazně zpomalí hrubou sílu (hádání hesel útočníkem).",
+                    "Sůl umožňuje správci databáze heslo v případě potřeby dešifrovat.",
+                    "scrypt je nutný pouze proto, aby heslo mohlo obsahovat české znaky."
+                ],
+                correct: 1,
+                explanation: "Hashování je jednosměrné. Sůl brání použití předpočítaných tabulek a hromadnému lámání shodných hesel. Pomalý algoritmus (scrypt) činí brute-force útoky výpočetně neúnosnými."
+            },
+            {
+                id: 59, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Proč pro generování náhodné soli nebo tajného klíče v Pythonu používáme modul 'secrets' (např. secrets.token_hex) a NIKOLI modul 'random'?",
+                options: [
+                    "Modul random nefunguje na 64bitových systémech.",
+                    "Modul random je předvídatelný pseudonáhodný generátor určený pro hry a simulace; modul secrets využívá kryptograficky bezpečný zdroj náhodnosti operačního systému.",
+                    "Modul random umí generovat jen čísla od 1 do 10.",
+                    "Modul secrets automaticky ukládá klíče na GitHub."
+                ],
+                correct: 1,
+                explanation: "Kryptografické operace (soli, tokeny, tajné klíče) vyžadují nepředvídatelnou náhodnost z modulu secrets."
+            },
+            {
+                id: 60, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Proč při porovnávání vypočítaného hashe hesla s uloženým hashem používáme funkci 'hmac.compare_digest()' místo běžného operátoru '=='?",
+                options: [
+                    "Operátor == neumí porovnávat řetězce delší než 32 znaků.",
+                    "hmac.compare_digest porovnává řetězce v konstantním čase (vždy stejně dlouho), čímž brání časovým útokům (timing attack), kdy běžné == skončí dříve při prvním odlišném znaku.",
+                    "hmac.compare_digest automaticky aktualizuje hash v databázi.",
+                    "Operátor == v Pythonu neporovnává velká a malá písmena."
+                ],
+                correct: 1,
+                explanation: "Klasické porovnání řetězců se ukončí hned na prvním rozdílném znaku. Z nepatrných rozdílů v době odezvy by útočník mohl postupně odvodit správný hash."
+            },
+            {
+                id: 61, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Z jakých tří částí oddělených tečkou se skládá token JWT (JSON Web Token) a jsou jeho data šifrovaná?",
+                options: [
+                    "Hlavička (header), obsah (payload) a podpis (signature). Data v hlavičce a obsahu NEJSOU šifrovaná (jsou jen zakódovaná v Base64, čitelná pro každého), podpis pouze zaručuje, že je nikdo nezměnil.",
+                    "Uživatelské jméno, heslo a role – vše je zašifrováno algoritmem AES.",
+                    "IP adresa, čas přihlášení a název prohlížeče.",
+                    "Public key, private key a certifikát."
+                ],
+                correct: 0,
+                explanation: "JWT má tvar hlavička.obsah.podpis. První dvě části jsou jen Base64 (kdokoli si je přečte, proto do JWT nikdy nedáváme hesla!). Podpis (HMAC-SHA256 se SECRET_KEY) chrání proti podvržení."
+            },
+            {
+                id: 62, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Co znamenají standardní pole 'sub', 'iat' a 'exp' v obsahu (payload) JWT tokenu?",
+                options: [
+                    "sub = subject (identifikátor uživatele, např. ID); iat = issued at (čas vydání tokenu); exp = expiration (čas vypršení platnosti tokenu).",
+                    "sub = subdoména; iat = IP adresa; exp = export databáze.",
+                    "sub = podnadpis; iat = jazyk stránky; exp = verze Pythonu.",
+                    "Jsou to názvy databázových tabulek."
+                ],
+                correct: 0,
+                explanation: "Claim 'sub' určuje subjekt (uživatele), 'iat' čas vystavení a 'exp' čas expirace, po kterém server token odmítne."
+            },
+            {
+                id: 63, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Proč v naší architektuře NEUKLÁDÁME uživatelské role přímo do JWT tokenu, ale načítáme je při každém požadavku z databáze?",
+                options: [
+                    "JWT token neumí ukládat textové řetězce.",
+                    "Kdyby správce změnil uživateli roli (nebo mu ji odebral), v tokenu by zůstala stará role až do vypršení jeho platnosti (exp). Čtením z DB platí změna role okamžitě.",
+                    "Uložení role do JWT je zakázáno zákonem.",
+                    "Databáze by bez čtení rolí při každém požadavku usnula."
+                ],
+                correct: 1,
+                explanation: "JWT nese jen identitu uživatele ('sub': id). Aktuální role se čtou z tabulky role_uzivatele, takže odebrání nebo přidělení práv se projeví ihned při dalším požadavku."
+            },
+            {
+                id: 64, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Jaký je hlavní rozdíl mezi uložením tokenu v HttpOnly cookie oproti běžné proměnné v JavaScriptu / localStorage?",
+                options: [
+                    "HttpOnly cookie nemůže přečíst JavaScript (ochrana proti krádeži tokenu při XSS útoku) a prohlížeč ji automaticky přikládá ke každému požadavku na daný server.",
+                    "HttpOnly cookie má neomezenou velikost v gigabajtech.",
+                    "HttpOnly cookie funguje pouze přes nezabezpečený protokol HTTP.",
+                    "HttpOnly cookie může upravovat uživatel přímo v URL adrese."
+                ],
+                correct: 0,
+                explanation: "Příznak HttpOnly znepřístupní cookie pro JavaScript (document.cookie), takže případný škodlivý skript (XSS) token nemůže ukrást. Atribut SameSite navíc chrání proti CSRF."
+            },
+            {
+                id: 65, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "K čemu slouží sloupce 'platne_od' a 'platne_do' ve spojovací tabulce 'role_uzivatele'?",
+                options: [
+                    "Určují, kdy vyprší platnost hesla uživatele.",
+                    "Umožňují naplánovat změnu role dopředu, sledovat historii oprávnění v čase a určit, které role platí právě teď (platne_do IS NULL nebo > teď).",
+                    "Slouží k zálohování databáze.",
+                    "Určují otevírací dobu budovy."
+                ],
+                correct: 1,
+                explanation: "Časové omezení rolí v databázi uchovává auditní stopu (kdo měl jakou roli v minulosti) a umožňuje plynule ukončit starou roli a nastavit novou bez mazání záznamů."
+            },
+            {
+                id: 66, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Jak se při odhlášení uživatele (POST /logout) smaže přihlašovací cookie z prohlížeče?",
+                options: [
+                    "Server zavolá response.delete_cookie('access_token') (tedy nastaví cookie prázdnou hodnotu a vypršelou platnost v minulosti).",
+                    "Server smaže uživatele z databáze.",
+                    "Prohlížeč cookie smaže sám po 5 sekundách.",
+                    "Cookie nelze smazat, dokud uživatel nerestartuje počítač."
+                ],
+                correct: 0,
+                explanation: "V HTTP server smaže cookie tak, že v odpovědi odešle hlavičku Set-Cookie se stejným názvem a atributem Max-Age=0 (nebo Expires v minulosti)."
+            },
+            {
+                id: 67, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Jak vzniká zranitelnost SQL injection a jaká je proti ní jediná spolehlivá obrana?",
+                options: [
+                    "Vzniká pomalým internetem; obranou je přidání indexů do databáze.",
+                    "Vzniká skládáním SQL dotazu pomocí formátovacích řetězců (f-stringů) s uživatelským vstupem. Obranou jsou parametrizované dotazy (zástupný znak ?), kdy se příkaz a data posílají databázi odděleně.",
+                    "Vzniká použitím SQLite; obranou je přechod na NoSQL.",
+                    "Vzniká chybějícím CSS resetem; obranou je validace v HTML."
+                ],
+                correct: 1,
+                explanation: "Při lepení vstupu do SQL řetězce (např. vstup \"admin' --\") změní vstup strukturu SQL příkazu. Parametrizovaný dotaz (db.execute('... WHERE id = ?', (id,))) bere vstup vždy čistě jako data."
+            },
+            {
+                id: 68, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Co je to XSS (Cross-Site Scripting) a jak se proti němu brání šablonovací systém Jinja2?",
+                options: [
+                    "XSS je útok na databázi; Jinja2 ho blokuje pomocí SQL parametrů.",
+                    "XSS je vložení škodlivého JavaScriptu do stránky (např. přes textový vstup uživatele), který se pak spustí v prohlížeči oběti. Jinja2 automaticky escapuje znaky < > & \" (pokud nepoužijeme filtr | safe).",
+                    "XSS je přetížení serveru; Jinja2 ho řeší kešováním.",
+                    "XSS je chyba v CSS; Jinja2 jí brání automatickým doplněním středníků."
+                ],
+                correct: 1,
+                explanation: "Jinja2 má zapnutý autoescape: znaky jako '<script>' převede na bezpečné entity '&lt;script&gt;', takže je prohlížeč zobrazí jako text a nespustí. Filtr '| safe' escapování vypíná a nesmí se použít na uživatelský vstup!"
+            },
+            {
+                id: 69, topic: "5", topicName: "5. týden: Uživatelé & Bezpečnost",
+                question: "Kam se ukládají tajné klíče (např. JWT SECRET_KEY) a konfigurační hodnoty aplikace a proč nesmí být zapsány natvrdo v kódu na Gitu?",
+                options: [
+                    "Ukládají se do proměnných prostředí (soubor .env načítaný přes os.getenv), který je uveden v .gitignore, aby kdokoli s přístupem k repozitáři nemohl padělat přihlašovací tokeny.",
+                    "Ukládají se do veřejného souboru README.md.",
+                    "Ukládají se do komentáře v HTML hlavičce.",
+                    "Tajný klíč se generuje jako '12345' v každém souboru."
+                ],
+                correct: 0,
+                explanation: "Citlivá konfigurace patří do proměnných prostředí (.env mimo verzovací systém), nikoli do zdrojového kódu."
+            },
+
+            // =========================================================================
+            // TÝDEN 6: HTML, Strukturální značky, Formuláře, Jinja2 (6_web.pptx)
+            // =========================================================================
+            {
+                id: 70, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký je rozdíl mezi 'značkou' (tag) a 'elementem' v HTML?",
+                options: [
+                    "Značka je pouze otevírací nebo uzavírací ohraničení ve špičatých závorkách (např. <p> a </p>); element je celý celek včetně počáteční značky, atributů, obsahu a koncové značky.",
+                    "Značka se používá v HTML, element pouze v CSS.",
+                    "Element nemá nikdy žádný obsah, značka ano.",
+                    "Jsou to naprosto totožné pojmy."
+                ],
+                correct: 0,
+                explanation: "Element tvoří počáteční značka + obsah + koncová značka (u prázdných elementů jako <img> nebo <br> jen samotná značka)."
+            },
+            {
+                id: 71, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Které značky patří mezi tzv. prázdné značky (void elements), které nemají koncovou značku ani obsah?",
+                options: [
+                    "<p>, <div>, <span>",
+                    "<br>, <img>, <input>, <meta>, <link>",
+                    "<h1>, <table>, <form>",
+                    "<header>, <main>, <footer>"
+                ],
+                correct: 1,
+                explanation: "Prázdné značky jako <br>, <img> nebo <input> neobalují žádný vnitřní text ani jiné elementy, proto nemají uzavírací značku."
+            },
+            {
+                id: 72, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký je rozdíl mezi blokovými (block) a řádkovými (inline) elementy v HTML?",
+                options: [
+                    "Blokové elementy (h1, p, div, table) začínají na novém řádku a zabírají celou dostupnou šířku; řádkové elementy (a, strong, span, em) plynou uvnitř textu a zabírají jen místo svého obsahu.",
+                    "Blokové elementy se zobrazují pouze na počítači, řádkové pouze na mobilu.",
+                    "Řádkové elementy mohou obsahovat tabulky a odstavce, blokové nikoli.",
+                    "Blokové elementy nemohou mít atribut class."
+                ],
+                correct: 0,
+                explanation: "Blokové elementy se řadí pod sebe na celou šířku rodiče. Řádkové se řadí vedle sebe v řádku textu a ignorují nastavení width a height."
+            },
+            {
+                id: 73, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "K čemu slouží sémantické strukturální značky <header>, <nav>, <main>, <article>, <section>, <aside> a <footer> místo používání samých <div>?",
+                options: [
+                    "Umožňují stránce fungovat bez připojení k internetu.",
+                    "Dávají obsahu jasný význam pro čtečky obrazovky (nevidomé uživatele), vyhledávače a zpřehledňují kód pro vývojáře.",
+                    "Automaticky nastylují stránku do firemních barev bez nutnosti psát CSS.",
+                    "Zvyšují bezpečnost proti SQL injection."
+                ],
+                correct: 1,
+                explanation: "Sémantické HTML popisuje význam jednotlivých částí dokumentu (landmarky), což je klíčové pro přístupnost (čtečky obrazovky), SEO i čitelnost kódu."
+            },
+            {
+                id: 74, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký je správný postup při vytváření sémantické datové tabulky v HTML?",
+                options: [
+                    "Použít pro všechna pole pouze <div> a nastylovat rámečky.",
+                    "Rozdělit hlavičku a tělo pomocí <thead> a <tbody>, pro záhlaví sloupců/řádků použít <th> s atributem scope='col' nebo scope='row' a pro datové buňky <td>.",
+                    "Psát do tabulky pouze řádky <tr> bez buněk.",
+                    "Tabulky používat primárně pro rozložení celé webové stránky."
+                ],
+                correct: 1,
+                explanation: "Značky <thead>, <tbody>, <th> a atribut scope umožňují čtečkám obrazovky správně přiřadit každé datové buňce název jejího sloupce a řádku."
+            },
+            {
+                id: 75, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Které dva atributy na značce <form> určují, KAM a JAKOU HTTP metodou se data z formuláře odešlou?",
+                options: [
+                    "src a type",
+                    "action (cílová URL cesta) a method (HTTP metoda, nejčastěji 'post' nebo 'get')",
+                    "href a target",
+                    "name a value"
+                ],
+                correct: 1,
+                explanation: "Atribut action určuje cílový endpoint (např. action='/login') a method určuje HTTP metodu (method='post')."
+            },
+            {
+                id: 76, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jak v HTML formuláři správně propojíme popisek <label> s vstupním polem <input> a jak FastAPI pozná název odeslaného pole?",
+                options: [
+                    "Atribut 'for' v <label> musí mít stejnou hodnotu jako atribut 'id' v <input>. Název parametru pro FastAPI určuje atribut 'name' v <input>.",
+                    "Atribut 'class' v <label> musí odpovídat atributu 'type' v <input>.",
+                    "Propojení se dělá pouze pořadím v kódu bez atributů.",
+                    "FastAPI čte hodnotu z atributu 'placeholder'."
+                ],
+                correct: 0,
+                explanation: "Párování label[for] == input[id] zaručí přístupnost (kliknutí na text aktivuje pole). Odeslaná data v HTTP požadavku nesou klíč podle atributu name."
+            },
+            {
+                id: 77, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký význam mají atributy 'type=\"email\"', 'required', 'minlength=\"8\"' a 'autocomplete=\"current-password\"' na prvku <input>?",
+                options: [
+                    "Poskytují vestavěnou klientskou validaci v prohlížeči, na mobilech zobrazí vhodnou klávesnici (se zavináčem) a usnadní správci hesel automatické doplnění.",
+                    "Automaticky šifrují obsah pole před odesláním.",
+                    "Zabraňují uživateli do pole cokoli napsat.",
+                    "Ukládají hodnotu pole do SQLite databáze bez serveru."
+                ],
+                correct: 0,
+                explanation: "Sémantické typy a validační atributy HTML5 zlepšují použitelnost (mobilní klávesnice, autocomplete) i okamžitou zpětnou vazbu před odesláním."
+            },
+            {
+                id: 78, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Proč po úspěšném zpracování HTML formuláře metodou POST (např. přihlášení) server vrací přesměrování se stavovým kódem 303 See Other na GET stránku?",
+                options: [
+                    "Kód 303 znamená chybu přihlášení.",
+                    "Aby prohlížeč přešel na GET požadavek a při následném obnovení stránky (F5) uživatel neodeslal formulář znovu (vzor Post/Redirect/Get).",
+                    "Protože prohlížeče neumí zobrazit HTML odpověď na metodu POST.",
+                    "Aby se smazaly všechny cookies."
+                ],
+                correct: 1,
+                explanation: "Vzor PRG (Post/Redirect/Get) se stavovým kódem 303 zabrání nechtěnému opakovanému odeslání formuláře při obnovení stránky v prohlížeči."
+            },
+            {
+                id: 79, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký je význam tří základních typů značek v šablonovacím systému Jinja2: {{ ... }}, {% ... %} a {# ... #}?",
+                options: [
+                    "{{ ... }} = řídicí příkaz (cyklus, podmínka); {% ... %} = výpis proměnné; {# ... #} = HTML nadpis.",
+                    "{{ ... }} = vypsání hodnoty výrazu do stránky; {% ... %} = řídicí příkaz (for, if, extends, block); {# ... #} = komentář, který se do výsledného HTML nedostane.",
+                    "{{ ... }} = vložení CSS; {% ... %} = vložení JavaScriptu; {# ... #} = SQL dotaz.",
+                    "Všechny tři zápisy dělají totéž."
+                ],
+                correct: 1,
+                explanation: "Dvojité složené závorky {{ }} vypisují hodnotu, {% %} řídí logiku a dědičnost šablony a {# #} jsou komentáře na straně serveru."
+            },
+            {
+                id: 80, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jak funguje dědičnost šablon v Jinja2 pomocí {% extends 'base.html' %}, {% block obsah %} a funkce {{ super() }}?",
+                options: [
+                    "extends musí být na prvním řádku potomka; potomek vyplňuje pojmenované bloky definované v rodiči. Pokud chce obsah rodičovského bloku jen rozšířit a nepřepsat, zavolá v něm {{ super() }}.",
+                    "extends vkládá patičku na konec souboru; super() smaže všechny styly.",
+                    "Potomek může psát HTML kód i mimo značky {% block %} a ten se zobrazí nahoře.",
+                    "Jedna šablona může dědit z pěti různých rodičů najednou."
+                ],
+                correct: 0,
+                explanation: "Dědičnost umožňuje mít společnou kostru v base.html. Potomek dědí přes {% extends %} (na 1. řádku) a přepisuje konkrétní {% block %}. Volání {{ super() }} zachová původní obsah bloku z rodiče."
+            },
+            {
+                id: 81, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "Jaký je rozdíl mezi {% include '_partials/navigace.html' %} a makrem ({% macro odznak_stavu(stav) %}) v Jinja2?",
+                options: [
+                    "include vloží statický nebo kontextový kus HTML z jiného souboru; macro funguje jako znovupoužitelná funkce v šabloně, které můžeme předávat vlastní parametry.",
+                    "include funguje jen pro CSS soubory; macro jen pro obrázky.",
+                    "macro se vykonává v prohlížeči pomocí JavaScriptu; include na serveru.",
+                    "Mezi include a macro není žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "include vloží připravený kus šablony (např. menu, patičku), zatímco macro přijímá argumenty a generuje opakující se prvky na míru (např. barevné odznaky stavů)."
+            },
+            {
+                id: 82, topic: "6", topicName: "6. týden: HTML & Šablony Jinja2",
+                question: "K čemu slouží v šabloně Jinja2 speciální proměnná 'loop' uvnitř cyklu {% for polozka in seznam %}?",
+                options: [
+                    "Umožňuje zjistit informace o aktuální iteraci, například pořadí (loop.index, loop.index0), zda jde o první nebo poslední prvek (loop.first, loop.last) nebo celkový počet (loop.length).",
+                    "Slouží k nekonečnému opakování stránky.",
+                    "Vypíše SQL dotaz, kterým byla data načtena.",
+                    "Zastaví běh webového serveru."
+                ],
+                correct: 0,
+                explanation: "Objekt loop poskytuje užitečné vlastnosti jako loop.index (počítá od 1), loop.index0 (od 0), loop.first a loop.last."
+            },
+
+            // =========================================================================
+            // TÝDEN 7: Kaskádové styly (CSS) — Selektory, Specificita, Box model (7_web.pptx)
+            // =========================================================================
+            {
+                id: 83, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi selektory '.karta p' (s mezerou) a 'p.karta' (bez mezery)?",
+                options: [
+                    "'.karta p' vybere všechny odstavce <p> uvnitř prvku s třídou karta; 'p.karta' vybere odstavec <p>, který sám má třídu karta.",
+                    "'.karta p' vybere jen první odstavec; 'p.karta' vybere poslední odstavec.",
+                    "Zápis bez mezery je syntaktická chyba.",
+                    "Oba selektory vybírají naprosto stejné prvky."
+                ],
+                correct: 0,
+                explanation: "Mezera je kombinátor potomka (kdekoli uvnitř). Spojení bez mezery znamená, že prvek musí splňovat obě podmínky současně (je to <p> A ZÁROVEŇ má class='karta')."
+            },
+            {
+                id: 84, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi kombinátory 'article > p', 'h2 + p' a 'h2 ~ p'?",
+                options: [
+                    "'>' = přímý potomek; '+' = bezprostředně následující sourozenec; '~' = všichni následující sourozenci na stejné úrovni.",
+                    "'>' = větší písmo; '+' = sčítání šířek; '~' = přibližná barva.",
+                    "'>' = potomek kdekoli uvnitř; '+' = rodič prvku; '~' = předchozí sourozenec.",
+                    "Tyto znaky se v CSS nepoužívají."
+                ],
+                correct: 0,
+                explanation: "article > p vybere jen přímé děti (ne vnuky); h2 + p vybere p hned za h2; h2 ~ p vybere všechny p, které následují za h2 uvnitř stejného rodiče."
+            },
+            {
+                id: 85, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Co vyberou atributové selektory 'input[type=\"email\"]' a 'a[href^=\"https\"]'?",
+                options: [
+                    "První vybere vstupní pole s atributem type='email'; druhý vybere odkazy, jejichž atribut href ZAČÍNÁ řetězcem 'https'.",
+                    "První vybere všechny formuláře; druhý vybere nefunkční odkazy.",
+                    "Znak '^=' znamená, že atribut daný text neobsahuje.",
+                    "Atributové selektory fungují pouze v prohlížeči Firefox."
+                ],
+                correct: 0,
+                explanation: "Atributové selektory umožňují cílit prvky podle hodnot jejich HTML atributů (= přesná shoda, ^= začíná na, $= končí na, *= obsahuje)."
+            },
+            {
+                id: 86, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi pseudotřídou (jedna dvojtečka, např. :hover) a pseudoelementem (dvě dvojtečky, např. ::after)?",
+                options: [
+                    "Pseudotřída vybírá existující prvek v určitém stavu nebo pozici (např. pod myší, :focus, :nth-child); pseudoelement vybírá část prvku (::first-line) nebo vytváří virtuální prvek (::before, ::after s vlastností content).",
+                    "Jedna dvojtečka je pro mobil, dvě dvojtečky pro desktop.",
+                    "Pseudoelementy fungují pouze na nadpisy h1.",
+                    "Pseudotřídy vyžadují JavaScript, pseudoelementy nikoli."
+                ],
+                correct: 0,
+                explanation: "Pseudotřídy reagují na stav/pozici prvku. Pseudoelementy stylují část obsahu nebo vkládají generovaný obsah (u ::before a ::after je povinná vlastnost content)."
+            },
+            {
+                id: 87, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jak se počítá a porovnává specificita CSS selektorů (trojice id, třídy, značky)? Který selektor vyhraje: '#menu a.aktivni' nebo '.navigace ul li a:hover'?",
+                options: [
+                    "Vyhraje '.navigace ul li a:hover', protože je delší.",
+                    "Vyhraje '#menu a.aktivni' (specificita 1, 1, 1), protože obsahuje jedno ID, což přebije libovolný počet tříd a značek v druhém selektoru (specificita 0, 2, 3).",
+                    "Vyhraje vždy ten, který je napsaný v souboru dříve.",
+                    "Oba mají stejnou specificitu (1, 2, 3)."
+                ],
+                correct: 1,
+                explanation: "Specificita se porovnává po složkách zleva (ID, třídy/atributy/pseudotřídy, značky/pseudoelementy). Jedno ID (1,0,0) je silnější než jakýkoli počet tříd (0,99,0)."
+            },
+            {
+                id: 88, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jak rozhoduje kaskáda (Cascade), když mají dva selektory naprosto stejnou specificitu?",
+                options: [
+                    "Vyhraje pravidlo, které je v kódu napsáno POZDĚJI (níže).",
+                    "Vyhraje pravidlo, které je napsáno DŘÍVE (výše).",
+                    "Prohlížeč vybere barvu náhodně.",
+                    "Pravidla se navzájem vyruší."
+                ],
+                correct: 0,
+                explanation: "Při shodném původu a shodné specificitě rozhoduje pořadí v kódu: pozdější deklarace přepíše dřívější. (Inline styl má vyšší váhu než externí CSS, a !important přebíjí běžná pravidla – ale mělo by se používat jen výjimečně)."
+            },
+            {
+                id: 89, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "V jakém pořadí (akronym LoVe HAte) je nutné psát pseudotřídy stavů odkazu v CSS, aby se navzájem nepřebíjely?",
+                options: [
+                    ":hover, :active, :link, :visited",
+                    ":link, :visited, :hover, :active",
+                    ":active, :hover, :visited, :link",
+                    "Na pořadí nezáleží, protože každý stav má jinou specificitu."
+                ],
+                correct: 1,
+                explanation: "Všechny tyto pseudotřídy mají stejnou specificitu. Aby :hover a :active fungovaly i na již navštívených odkazech, musí být v souboru až po :link a :visited (LVHA)."
+            },
+            {
+                id: 90, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Které CSS vlastnosti se přirozeně dědí z rodiče na potomky a které nikoli?",
+                options: [
+                    "Dědí se margin, padding a border; nedědí se color a font-family.",
+                    "Dědí se vlastnosti písma a textu (color, font-family, font-size, line-height, text-align); nedědí se rozměry a okraje box modelu (margin, padding, border, background, width, height).",
+                    "V CSS se dědí úplně všechny vlastnosti.",
+                    "V CSS se nedědí vůbec žádné vlastnosti."
+                ],
+                correct: 1,
+                explanation: "Typografické vlastnosti nastavené na <body> se dědí do celé stránky. Vlastnosti box modelu (okraje, rámečky, pozadí) se nedědí."
+            },
+            {
+                id: 91, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi 'box-sizing: content-box' (výchozí) a 'box-sizing: border-box'?",
+                options: [
+                    "U content-box se padding a border přičítají ke zadané width/height (prvek je ve výsledku širší); u border-box zadaná width/height již zahrnuje obsah, padding i border.",
+                    "border-box zakáže zobrazování rámečků.",
+                    "content-box funguje pouze pro Flexbox.",
+                    "U border-box se margin počítá dovnitř prvku."
+                ],
+                correct: 0,
+                explanation: "S border-box má prvek se width: 300px, padding: 20px a border: 10px výslednou šířku přesně 300 px. Proto dáváme na začátek CSS reset: *, *::before, *::after { box-sizing: border-box; }."
+            },
+            {
+                id: 92, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Co znamená 'splývání svislých okrajů' (margin collapsing) mezi dvěma sousedními odstavci pod sebou, pokud první má margin-bottom: 30px a druhý margin-top: 20px?",
+                options: [
+                    "Mezera mezi nimi bude součtem, tedy 50 px.",
+                    "Svislé okraje splynou a výsledná mezera bude rovna větší z obou hodnot, tedy 30 px.",
+                    "Okraje se vynulují na 0 px.",
+                    "Svislé okraje nikdy nesplývají, splývají pouze vodorovné."
+                ],
+                correct: 1,
+                explanation: "Svislé vnější okraje (margin) sousedních bloků splývají do jedné mezery o velikosti většího z nich. Vodorovné okraje ani padding nikdy nesplývají."
+            },
+            {
+                id: 93, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi 'display: none' a 'visibility: hidden'?",
+                options: [
+                    "display: none prvek úplně odstraní z vykreslení a prvek nezabírá žádné místo; visibility: hidden prvek zneviditelní, ale jeho prázdné místo v rozložení zůstane zachováno.",
+                    "visibility: hidden smaže prvek z HTML kódu; display: none ho jen zprůhlední na 50 %.",
+                    "Oba zápisy fungují naprosto identicky.",
+                    "display: none funguje jen na obrázky."
+                ],
+                correct: 0,
+                explanation: "display: none vyjme prvek z toku dokumentu (nezabírá místo), zatímco visibility: hidden ho jen skryje očím, ale prostor pro něj zůstává rezervovaný."
+            },
+            {
+                id: 94, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi 'display: inline' a 'display: inline-block'?",
+                options: [
+                    "inline-block plyne v řádku vedle ostatních prvků jako inline, ale na rozdíl od čistého inline respektuje nastavení šířky (width), výšky (height) i svislého margin a padding.",
+                    "inline-block vždy zalomí řádek před i za prvkem.",
+                    "inline umí nastavit výšku, inline-block nikoli.",
+                    "Mezi nimi není žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "inline-block je ideální pro odznaky, štítky nebo tlačítka v řádku, u kterých potřebujeme nastavit vnitřní odsazení (padding) nebo pevné rozměry."
+            },
+            {
+                id: 95, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jaký je rozdíl mezi relativními jednotkami 'em' a 'rem'?",
+                options: [
+                    "em je vztaženo ke kořenovému prvku <html>; rem je vztaženo k rodiči.",
+                    "rem je vždy vztaženo k velikosti písma kořenového prvku <html> (výchozí 16 px) a při zanoření se nenásobí; em je vztaženo k velikosti písma aktuálního/rodičovského prvku a při zanořování se násobí.",
+                    "rem je absolutní jednotka stejná jako px; em je procento z šířky okna.",
+                    "em se používá jen pro barvy, rem jen pro okraje."
+                ],
+                correct: 1,
+                explanation: "rem (root em) bere vždy základ z <html>, takže je předvídatelné a respektuje uživatelské zvětšení písma v prohlížeči. U em se hodnoty vnořených prvků řetězově násobí."
+            },
+            {
+                id: 96, topic: "7", topicName: "7. týden: Kaskádové styly (CSS)",
+                question: "Jak správně zapíšeme a použijeme CSS proměnnou (custom property) s výchozí (náhradní) hodnotou?",
+                options: [
+                    "$barva: #17A2A0; color: $barva;",
+                    ":root { --barva: #17A2A0; } a { color: var(--barva, teal); }",
+                    "var barva = '#17A2A0'; color: barva;",
+                    ":root { @barva: #17A2A0; } a { color: @barva; }"
+                ],
+                correct: 1,
+                explanation: "CSS proměnné začínají dvěma pomlčkami (--nazev), definují se nejčastěji v :root a čtou funkcí var(--nazev, nahradni_hodnota)."
+            },
+
+            // =========================================================================
+            // TÝDEN 8–9: Rozložení stránky — Flexbox, Grid, Positioning (8_web.pptx)
+            // =========================================================================
+            {
+                id: 97, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Kdy je vhodné použít Flexbox a kdy CSS Grid?",
+                options: [
+                    "Flexbox pro rozložení ve dvou osách najednou (celý rámec stránky); Grid pro jednoduché menu v jedné řadě.",
+                    "Flexbox pro rozložení v JEDNÉ ose (řada nebo sloupec – menu, lišta, řada karet, kde obsah určuje rozložení); Grid pro rozložení ve DVOU osách najednou (řádky i sloupce – rámec stránky, galerie, formulář).",
+                    "Flexbox je zastaralý a nahrazuje se tabulkami; Grid se používá jen pro tisk.",
+                    "Grid funguje pouze v prohlížeči Chrome."
+                ],
+                correct: 1,
+                explanation: "Flexbox je jednorozměrný (1D) nástroj řízený obsahem. Grid je dvourozměrný (2D) nástroj, kde definujeme mřížku řádků a sloupců a do ní umisťujeme prvky."
+            },
+            {
+                id: 98, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Která vlastnost ve Flexboxu řídí rozmístění položek podél HLAVNÍ osy a která podél PŘÍČNÉ osy?",
+                options: [
+                    "Hlavní osu řídí 'align-items'; příčnou osu řídí 'justify-content'.",
+                    "Hlavní osu řídí 'justify-content'; příčnou osu řídí 'align-items'. (Pozor: při flex-direction: column se osy prohodí!).",
+                    "Obě osy řídí vlastnost 'gap'.",
+                    "Hlavní osu řídí 'float'; příčnou 'clear'."
+                ],
+                correct: 1,
+                explanation: "justify-content vždy pracuje na hlavní ose (main axis), align-items na příčné ose (cross axis). Změna flex-direction na column otočí směr hlavní osy na svislý."
+            },
+            {
+                id: 99, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Co dělá vlastnost 'flex-wrap: wrap' na flex kontejneru a jaký je rozdíl mezi 'align-items' a 'align-content'?",
+                options: [
+                    "flex-wrap: wrap dovolí položkám zalomit se na další řádek, když se nevejdou. align-items zarovnává položky uvnitř jednoho řádku, zatímco align-content rozmisťuje celé řádky vůči sobě (funguje jen při více řádcích).",
+                    "flex-wrap: wrap skryje položky, které se nevejdou.",
+                    "align-content funguje jen pro jednořádkový Flexbox.",
+                    "Mezi align-items a align-content není žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "Ve výchozím stavu má Flexbox flex-wrap: nowrap (vše mačká do jedné řady). S wrap vzniká více řádků, mezi kterými pak distribuuje prostor align-content."
+            },
+            {
+                id: 100, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Co znamená zkrácený zápis 'flex: 1' na položce Flexboxu?",
+                options: [
+                    "flex-grow: 1, flex-shrink: 1, flex-basis: 0% – položky se rozdělí o volné místo rovným dílem.",
+                    "Prvek bude mít šířku přesně 1 pixel.",
+                    "Prvek se zalomí na první řádek.",
+                    "flex-grow: 0, flex-shrink: 0, flex-basis: auto."
+                ],
+                correct: 0,
+                explanation: "flex: 1 nastaví flex-grow: 1, flex-shrink: 1 a flex-basis: 0%, což způsobí rovnoměrné rozdělení dostupného prostoru mezi položky."
+            },
+            {
+                id: 101, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jak docílíme toho, aby patička (footer) byla vždy u dolního okraje okna prohlížeče, i když je obsah stránky krátký (ale mohla se posunout níž, když je obsah dlouhý)?",
+                options: [
+                    "footer { position: fixed; bottom: 0; }",
+                    "body { display: flex; flex-direction: column; min-height: 100vh; } a main { flex: 1; } (nebo v Gridu: grid-template-rows: auto 1fr auto; min-height: 100vh;).",
+                    "footer { margin-top: 800px; }",
+                    "body { overflow: hidden; }"
+                ],
+                correct: 1,
+                explanation: "Sticky footer pomocí Flexboxu (flex: 1 na main) nebo Gridu (1fr pro prostřední řádek) s min-height: 100vh udrží patičku dole na krátkých stránkách, aniž by překrývala obsah na dlouhých."
+            },
+            {
+                id: 102, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Proč je v moderním CSS lepší používat pro mezery mezi položkami ve Flexboxu a Gridu vlastnost 'gap' místo vnějších okrajů 'margin'?",
+                options: [
+                    "Vlastnost gap vkládá mezeru POUZE mezi sousední položky (nevytváří nežádoucí mezeru na vnějších okrajích kontejneru) a funguje konzistentně při zalamování řádků.",
+                    "Vlastnost margin ve Flexboxu vůbec nefunguje.",
+                    "gap automaticky vycentruje text v odstavci.",
+                    "margin zabírá více paměti v prohlížeči."
+                ],
+                correct: 0,
+                explanation: "Díky gap odpadá nutnost rušit margin u prvního nebo posledního prvku pomocí :last-child."
+            },
+            {
+                id: 103, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Co vyjadřuje jednotka '1fr' v CSS Gridu (např. 'grid-template-columns: 200px 1fr 2fr;')?",
+                options: [
+                    "1 francouzský pixel.",
+                    "1 díl (fraction) zbývajícího volného místa v kontejneru po odečtení pevných stop (200 px) a mezer (gap). Zbytek se zde rozdělí v poměru 1 : 2.",
+                    "100 % šířky celé obrazovky.",
+                    "Výšku prvního řádku tabulky."
+                ],
+                correct: 1,
+                explanation: "Jednotka fr představuje podíl na volném prostoru mřížky. V příkladu se zbytek po odečtení 200 px rozdělí na třetiny (1/3 a 2/3)."
+            },
+            {
+                id: 104, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jak se v CSS Gridu roztáhne položka přes celou šířku všech sloupců bez ohledu na jejich počet?",
+                options: [
+                    "grid-column: 1 / -1;",
+                    "grid-column: 100%;",
+                    "width: auto;",
+                    "grid-area: all;"
+                ],
+                correct: 0,
+                explanation: "Číslo 1 označuje první svislou čáru mřížky a -1 označuje poslední svislou čáru. Zápis 1 / -1 tedy roztáhne položku od začátku až do konce."
+            },
+            {
+                id: 105, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jak funguje pojmenování oblastí mřížky pomocí 'grid-template-areas' a 'grid-area'?",
+                options: [
+                    "V kontejneru nakreslíme vizuální mapu rozložení pomocí názvů v uvozovkách (např. 'hlavicka hlavicka' 'menu obsah' 'paticka paticka') a jednotlivým prvkům přiřadíme 'grid-area: hlavicka;' (tečka '.' značí prázdnou buňku).",
+                    "grid-template-areas slouží pouze k obarvení pozadí.",
+                    "Každá buňka musí mít unikátní název a nesmí se opakovat.",
+                    "Tento zápis funguje pouze pro tabulky <table>."
+                ],
+                correct: 0,
+                explanation: "grid-template-areas poskytuje velmi čitelný způsob návrhu 2D rozložení a snadné přeskládání stránky v media queries pouhou změnou textové mapy."
+            },
+            {
+                id: 106, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jaký je rozdíl mezi 'auto-fit' a 'auto-fill' v zápisu 'grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr))'?",
+                options: [
+                    "auto-fit prázdné stopy sbalí (zhroutí na 0) a existující položky se roztáhnou přes celou šířku; auto-fill zachová prázdné stopy na konci řádku.",
+                    "auto-fit funguje jen pro řádky; auto-fill jen pro sloupce.",
+                    "auto-fill smaže položky, které se nevejdou na první řádek.",
+                    "Není mezi nimi žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "Pokud je v kontejneru místo na 4 sloupce, ale máme jen 2 karty, auto-fit prázdné stopy sbalí a karty roztáhne na 50 % a 50 %. auto-fill nechá 2 sloupce prázdné."
+            },
+            {
+                id: 107, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jaký je rozdíl mezi hodnotami vlastnosti 'position': relative, absolute, fixed a sticky?",
+                options: [
+                    "relative = posun od vlastního místa, zůstává v toku a slouží jako vztažný bod; absolute = vyjmut z toku, umisťuje se vůči nejbližšímu pozicovanému předkovi; fixed = vyjmut z toku, připevněn k oknu prohlížeče; sticky = v toku, dokud při rolování nenarazí na zadaný okraj (např. top: 0).",
+                    "Všechny hodnoty vyjímají prvek z toku dokumentu.",
+                    "sticky funguje pouze na obrázky, fixed pouze na text.",
+                    "absolute se vždy počítá od levého horního rohu monitoru."
+                ],
+                correct: 0,
+                explanation: "Správné pochopení toku a vztažného bodu (containing block): rodiči dáváme position: relative, aby se v něm potomek s position: absolute správně ukotvil."
+            },
+            {
+                id: 108, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Proč někdy prvek s 'z-index: 999' zůstane zakrytý jiným prvkem, který má jen 'z-index: 2'?",
+                options: [
+                    "Prohlížeče ignorují čísla větší než 100.",
+                    "Protože z-index se porovnává pouze uvnitř téhož 'stacking contextu' (kontextu vrstvení). Pokud rodič prvku vytvořil vlastní stacking context (např. má position + z-index: 1, opacity < 1 nebo transform), celý jeho podstrom leží pod prvkem s z-index: 2.",
+                    "z-index funguje jen na prvky s display: inline.",
+                    "z-index vyžaduje zapnutý JavaScript."
+                ],
+                correct: 1,
+                explanation: "Stacking context uzavírá vrstvy svých potomků. Žádné číslo z-index uvnitř potomka nemůže přebít úroveň celého rodičovského kontextu vůči jeho sousedům."
+            },
+            {
+                id: 109, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Jaký je rozdíl mezi 'overflow: hidden', 'overflow: scroll' a 'overflow: auto'?",
+                options: [
+                    "hidden = přetékající obsah ořízne bez posuvníku; scroll = zobrazí posuvníky vždy; auto = zobrazí posuvníky pouze tehdy, když obsah skutečně přeteče rozměry boxu.",
+                    "auto smaže přetékající text.",
+                    "scroll zvětší písmo tak, aby se vešlo.",
+                    "hidden přenese text na další stránku."
+                ],
+                correct: 0,
+                explanation: "overflow: auto je nejčistší řešení pro přetékající bloky (např. široké tabulky na mobilu přes overflow-x: auto), protože nezobrazuje zbytečné posuvníky, když není co posouvat."
+            },
+            {
+                id: 110, topic: "8", topicName: "8.–9. týden: Flexbox, Grid & Positioning",
+                question: "Proč při tvorbě rozbalovacího (dropdown) menu v čistém CSS kombinujeme pseudotřídy 'nav li:hover > ul' a 'nav li:focus-within > ul'?",
+                options: [
+                    "Aby menu měnilo barvu každou sekundu.",
+                    ":hover otevře podmenu při najetí myší, zatímco :focus-within zajistí, že se podmenu otevře a zůstane otevřené i při ovládání klávesnicí (klávesou Tab uvnitř podmenu).",
+                    "focus-within skryje menu na mobilních telefonech.",
+                    "hover bez focus-within v moderních prohlížečích nefunguje."
+                ],
+                correct: 1,
+                explanation: "Samotné :hover nefunguje pro uživatele ovládající web klávesnicí (Tab). Pseudotřída :focus-within platí, pokud má prvek nebo kterýkoli jeho potomek fokus."
+            },
+
+            // =========================================================================
+            // TÝDEN 10: Responzivní design, Přístupnost (WCAG), Tisk, JS (10_web.pptx)
+            // =========================================================================
+            {
+                id: 111, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaké jsou tři klasické pilíře responzivního webdesignu (RWD) podle Ethana Marcotta?",
+                options: [
+                    "HTML5, PHP a MySQL.",
+                    "Pružná mřížka (fluid grid v relativních jednotkách), pružné obrázky (max-width: 100%; height: auto;) a media queries (@media).",
+                    "Vlastní mobilní subdoména (m.web.cz), Flash animace a pevná šířka 960 px.",
+                    "Pouze JavaScript, cookies a localStorage."
+                ],
+                correct: 1,
+                explanation: "Tři pilíře RWD jsou pružné rozložení (%, fr, rem), pružná média přizpůsobující se kontejneru a podmíněná pravidla @media (dnes doplněná o @container)."
+            },
+            {
+                id: 112, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co vyjadřuje pojem DPR (Device Pixel Ratio) a proč je v hlavičce HTML nezbytná značka '<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">'?",
+                options: [
+                    "DPR je poměr fyzických pixelů displeje k jednomu CSS pixelu. Bez značky viewport mobilní prohlížeč vykreslí stránku jako široký desktopový web (cca 980 px) a zmenší ji, takže se neuplatní mobilní @media pravidla.",
+                    "DPR určuje rychlost stahování obrázků; meta viewport zapíná šifrování HTTPS.",
+                    "Meta viewport zakazuje uživateli přibližovat stránku prsty.",
+                    "DPR je počet barev, které monitor dokáže zobrazit."
+                ],
+                correct: 0,
+                explanation: "Meta viewport srovná šířku layout viewportu s logickou šířkou displeje zařízení (v CSS pixelech), což je nutná podmínka pro fungování responzivního designu na mobilech."
+            },
+            {
+                id: 113, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co znamená přístup 'Mobile-first' při psaní CSS stylů?",
+                options: [
+                    "Web se vůbec nezobrazí na stolním počítači.",
+                    "Základní CSS pravidla mimo @media jsou navržena pro úzké obrazovky (jeden sloupec) a postupně se rozšiřují pro větší displeje pomocí '@media (min-width: ...)' (např. 48rem, 64rem).",
+                    "Používá se výhradně '@media (max-width: 600px)'.",
+                    " Obrázky se na mobilu vůbec nenačítají."
+                ],
+                correct: 1,
+                explanation: "Mobile-first znamená začít od nejjednoduššího jednosloupcového rozložení a pro širší obrazovky přidávat komplexnější mřížky pomocí min-width."
+            },
+            {
+                id: 114, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaký je rozdíl mezi @media dotazem a novým kontejnerovým dotazem (@container)?",
+                options: [
+                    "@media reaguje na rozměry celého okna prohlížeče (viewportu); @container reaguje na šířku konkrétního rodičovského prvku, takže se komponenta přizpůsobí místu, kam je vložena.",
+                    "@container funguje pouze pro tisk na papír.",
+                    "@media je zastaralé a nesmí se již používat.",
+                    "@container měří rychlost připojení k internetu."
+                ],
+                correct: 0,
+                explanation: "Kontejnerové dotazy (container-type: inline-size; @container (...)) umožňují tvořit skutečně modulární komponenty nezávislé na šířce celé stránky."
+            },
+            {
+                id: 115, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "K čemu slouží atributy 'srcset' a 'sizes' na značce <img> nebo element '<picture>' u responzivních obrázků?",
+                options: [
+                    "Umožňují prohlížeči vybrat a stáhnout optimální velikost nebo moderní formát obrázku (např. WebP/AVIF) podle šířky zobrazení a hustoty pixelů displeje (DPR), aby mobil nestahoval obří 4K fotografii.",
+                    "Slouží k automatickému překladu textu v obrázku do cizích jazyků.",
+                    "Zabraňují uživateli obrázek uložit na disk.",
+                    "Přidají obrázku animovaný rámeček."
+                ],
+                correct: 0,
+                explanation: "Responzivní obrázky šetří mobilní data a zrychlují načítání stránky tím, že prohlížeč vybere nejvhodnější rozlišení či formát ze sady zdrojů."
+            },
+            {
+                id: 116, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co znamenají čtyři základní principy přístupnosti WCAG shrnouté pod zkratkou POUR?",
+                options: [
+                    "Private, Online, Unified, Responsive",
+                    "Perceivable (vnímatelný), Operable (ovladatelný), Understandable (srozumitelný), Robust (robustní)",
+                    "Python, OpenAPI, UML, REST",
+                    "Public, Optimized, User-friendly, Reliable"
+                ],
+                correct: 1,
+                explanation: "POUR tvoří pilíře WCAG 2.2: obsah musí být vnímatelný (kontrast, alt texty), ovladatelný (klávesnice, čas), srozumitelný (jazyk, popisky chyb) a robustní (validní HTML/ARIA pro čtečky)."
+            },
+            {
+                id: 117, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co je 'strom přístupnosti' (accessibility tree) a jak čtečka obrazovky pracuje se stránkou?",
+                options: [
+                    "Je to seznam všech obrázků na webu.",
+                    "Je to odvozená podoba DOM, kde má každý prvek roli, jméno a stav. Uživatel čtečky neposlouchá stránku slepě odshora dolů, ale naviguje skoky po nadpisech (h1-h6), landmarcích a formulářových polích.",
+                    "Je to grafický strom v nástroji draw.io.",
+                    "Čtečka obrazovky čte přímo surový CSS soubor."
+                ],
+                correct: 1,
+                explanation: "Správná hierarchie nadpisů, sémantické landmarky (main, nav) a popisky (label) jsou pro uživatele čteček zásadní, protože podle nich po stránce přeskakují."
+            },
+            {
+                id: 118, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaký je rozdíl mezi pseudotřídami ':focus' a ':focus-visible' a proč bychom nikdy neměli psát 'outline: none' bez náhrady?",
+                options: [
+                    "Odstranění obrysu (outline: none) znemožní uživatelům klávesnice poznat, na kterém prvku se právě nacházejí. ':focus-visible' zobrazí výrazný obrys fokusu jen tehdy, když uživatel ovládá stránku klávesnicí (ne při běžném kliknutí myší).",
+                    ":focus-visible funguje jen pro nevidomé.",
+                    ":focus odstraní prvek ze stránky.",
+                    "outline: none zrychluje vykreslování stránky."
+                ],
+                correct: 0,
+                explanation: "Viditelný fokus (WCAG Focus Appearance) je nutný pro ovládání klávesnicí. :focus-visible dává prohlížeči chytrou heuristiku, kdy rámeček vykreslit."
+            },
+            {
+                id: 119, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co znamená požadavek WCAG 1.4.10 'Reflow' při zvětšení stránky?",
+                options: [
+                    "Stránka musí fungovat při šířce 320 CSS px (odpovídá oknu 1280 px při zoomu 400 %) bez nutnosti vodorovného posouvání (horizontálního scrollbaru) a bez ztráty obsahu.",
+                    "Text se při přiblížení musí automaticky zmenšit.",
+                    "Obrázky musí při zvětšení zmizet.",
+                    "Uživatel nesmí mít možnost stránku zvětšit nad 150 %."
+                ],
+                correct: 0,
+                explanation: "Reflow zaručuje, že lidé se slabším zrakem mohou stránku zvětšit až na 400 % (šířka 320 CSS px) a obsah se přeskládá do jednoho sloupce bez nutnosti posouvat stránku do stran."
+            },
+            {
+                id: 120, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaké je 'První pravidlo ARIA' a kdy atributy ARIA (např. aria-expanded, aria-label, aria-live) používáme?",
+                options: [
+                    "První pravidlo ARIA: Pokud existuje nativní HTML prvek s požadovaným významem a chováním (např. <button>), vždy použijte ten místo <div role='button'>. ARIA doplňuje význam tam, kde samotné HTML nestačí.",
+                    "První pravidlo ARIA: Každý prvek na stránce musí mít alespoň tři atributy ARIA.",
+                    "ARIA automaticky naprogramuje ovládání klávesnicí i bez JavaScriptu.",
+                    "ARIA mění barvu a velikost písma prvku."
+                ],
+                correct: 0,
+                explanation: "Nativní prvky dávají roli, fokus i ovládání klávesnicí zdarma. Špatně použitá ARIA je horší než žádná, protože slibuje čtečce stav/chování, které stránka nemá."
+            },
+            {
+                id: 121, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jak respektujeme uživatelské nastavení systému pro omezení animací (např. kvůli závratím)?",
+                options: [
+                    "Animace v CSS vůbec nepoužíváme.",
+                    "Použijeme media query '@media (prefers-reduced-motion: no-preference) { ... }', takže plynulé přechody a animace zapneme jen těm, kteří je v systému nezakázali.",
+                    "Vypneme na stránce JavaScript.",
+                    "Nastavíme opacity: 0.5."
+                ],
+                correct: 1,
+                explanation: "Respektování prefers-reduced-motion (WCAG) chrání uživatele citlivé na pohyb na obrazovce."
+            },
+            {
+                id: 122, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaké úpravy je vhodné provést v tiskovém stylu (@media print) pro tisk stránky nebo export do PDF?",
+                options: [
+                    "Skrýt navigaci a patičku (display: none), nastavit bílé pozadí a černý text, vypsat cílové URL u odkazů pomocí 'a[href^=\"http\"]::after { content: \" (\" attr(href) \")\"; }' a zabránit zalomení nadpisů bez textu (break-after: avoid).",
+                    "Nastavit tmavé pozadí, aby se ušetřil bílý papír.",
+                    "Zvětšit navigaci přes celou první stranu.",
+                    "Použít výhradně jednotky vw a vh."
+                ],
+                correct: 0,
+                explanation: "Na papíře nelze klikat na odkazy ani používat menu. Tiskový styl odstraní ovládací lišty, zajistí vysoký kontrast a doplní textové URL adresy."
+            },
+            {
+                id: 123, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Co znamená zásada 'Progresivní vylepšování' (Progressive Enhancement) a k čemu slouží atribut 'defer' u značky <script>?",
+                options: [
+                    "Základ stránky v HTML a CSS funguje i bez JavaScriptu a JS přidává jen pohodlí navíc (menu, modální okna). Atribut 'defer' zajistí, že se skript stáhne paralelně, ale spustí se až po kompletním sestavení stromu DOM.",
+                    "Stránka bez JavaScriptu zobrazí bílou obrazovku; defer skript úplně zablokuje.",
+                    "defer slouží k připojení CSS souborů.",
+                    "Progresivní vylepšování znamená psát celý web v jednom souboru."
+                ],
+                correct: 0,
+                explanation: "Progresivní vylepšování staví odolný web odspodu (HTML -> CSS -> JS). Atribut defer zabrání chybám, kdy by skript hledal elementy, které prohlížeč ještě nestihl načíst."
+            },
+            {
+                id: 124, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jakým způsobem v moderním JavaScriptu vyhledáme prvek v DOM, zareagujeme na kliknutí a bezpečně do něj vložíme čistý text od uživatele?",
+                options: [
+                    "document.querySelector('.tlacitko'), prvek.addEventListener('click', ...), a text vložíme přes 'prvek.textContent = text' (nikoli innerHTML, aby nevzniklo XSS).",
+                    "document.getSql('.tlacitko') a prvek.innerHTML = text.",
+                    "document.write() a atribut onclick přímo v HTML.",
+                    "Pomocí SQL příkazu SELECT v prohlížeči."
+                ],
+                correct: 0,
+                explanation: "querySelector používá standardní CSS selektory, addEventListener odděluje JS od HTML a textContent bezpečně vloží text bez interpretace HTML značek."
+            },
+            {
+                id: 125, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Jaké výhody přináší použití nativního HTML prvku '<dialog>' s metodou '.showModal()' oproti vlastnímu vyskakovacímu oknu z <div>?",
+                options: [
+                    "Automaticky vytvoří šedé pozadí (::backdrop), zablokuje zbytek stránky proti klikání (inert), uvězní fokus klávesnice uvnitř okna, zavře se klávesou Escape a po zavření vrátí fokus zpět na původní tlačítko.",
+                    "Umožňuje stahovat soubory z jiného serveru bez CORS.",
+                    "Automaticky odešle formulář do SQLite databáze bez backendu.",
+                    "Prvek <dialog> v HTML neexistuje."
+                ],
+                correct: 0,
+                explanation: "Nativní <dialog> řeší všechny složité požadavky přístupnosti a modálního chování (focus trap, Escape, backdrop, ARIA role) přímo v prohlížeči."
+            },
+            {
+                id: 126, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "Proč je v JavaScriptu doporučeno používat porovnávání '===' (striktní rovnost) místo '==' a 'const' jako výchozí deklaraci proměnné?",
+                options: [
+                    "'===' porovnává hodnotu i datový typ bez zrádného automatického převodu typů (např. 0 == '' je true, ale 0 === '' je false); 'const' brání nechtěnému přepsání odkazu proměnné (pro měnící se hodnoty použijeme 'let').",
+                    "'==' v moderním JavaScriptu vyvolá syntaktickou chybu.",
+                    "'const' ukládá proměnnou trvale na server.",
+                    "Mezi '===' a '==' není žádný rozdíl."
+                ],
+                correct: 0,
+                explanation: "Operátor == provádí implicitní typovou konverzi, která vede k těžko odhalitelným chybám. Striktní === a výchozí const jsou základem bezpečného kódu v JS."
+            },
+            {
+                id: 127, topic: "10", topicName: "10. týden: Responzivita, WCAG & JS",
+                question: "K čemu slouží v JavaScriptu funkce 'fetch()' s klíčovými slovy 'async' a 'await'?",
+                options: [
+                    "Umožňuje na pozadí (asynchronně, bez znovunačtení celé stránky) odeslat HTTP požadavek na server (např. REST API) a zpracovat jeho JSON odpověď.",
+                    "Slouží k vytvoření lokální SQLite databáze v CSS.",
+                    "Zastaví všechny animace na stránce.",
+                    "Převede HTML dokument na obrázek PNG."
+                ],
+                correct: 0,
+                explanation: "fetch() je moderní rozhraní prohlížeče pro HTTP komunikaci se serverem (nahrazuje starší XMLHttpRequest)."
+            }
+        ];
+
+        // Stav aplikace
+        let state = {
+            currentTopic: "all",
+            viewMode: "single", // "single" nebo "list"
+            filteredQuestions: [...QUESTIONS_DB],
+            currentIndex: 0,
+            // Ukládá odpovědi uživatele ve formátu: { [questionId]: selectedOptionIndex }
+            userAnswers: {}
+        };
+
+        // DOM elementy
+        const topicSelect = document.getElementById("topic-select");
+        const btnShuffle = document.getElementById("btn-shuffle");
+        const btnReset = document.getElementById("btn-reset");
+        const viewModeRadios = document.querySelectorAll('input[name="view-mode"]');
+        const filterCountBadge = document.getElementById("filter-count-badge");
+
+        const singleModeContainer = document.getElementById("single-mode-container");
+        const listModeContainer = document.getElementById("list-mode-container");
+        const questionCard = document.getElementById("question-card");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+        const singleProgressText = document.getElementById("single-progress-text");
+
+        const statAnswered = document.getElementById("stat-answered");
+        const statTotal = document.getElementById("stat-total");
+        const statAccuracy = document.getElementById("stat-accuracy");
+
+        // Inicializace
+        function init() {
+            // Načtení uloženého pokroku z localStorage (pokud existuje)
+            try {
+                const saved = localStorage.getItem("web_app_quiz_progress");
+                if (saved) {
+                    state.userAnswers = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("Nelze načíst uložený stav:", e);
+            }
+
+            bindEvents();
+            applyFilter();
+            updateStats();
+        }
+
+        // Propojení událostí
+        function bindEvents() {
+            topicSelect.addEventListener("change", (e) => {
+                state.currentTopic = e.target.value;
+                state.currentIndex = 0;
+                applyFilter();
+            });
+
+            btnShuffle.addEventListener("click", () => {
+                // Fisher-Yates shuffle
+                const arr = [...state.filteredQuestions];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                state.filteredQuestions = arr;
+                state.currentIndex = 0;
+                render();
+            });
+
+            btnReset.addEventListener("click", () => {
+                state.userAnswers = {};
+                try {
+                    localStorage.removeItem("web_app_quiz_progress");
+                } catch (e) {}
+                updateStats();
+                render();
+            });
+
+            viewModeRadios.forEach(radio => {
+                radio.addEventListener("change", (e) => {
+                    state.viewMode = e.target.value;
+                    if (state.viewMode === "single") {
+                        singleModeContainer.classList.remove("hidden");
+                        singleModeContainer.classList.add("flex");
+                        listModeContainer.classList.add("hidden");
+                        listModeContainer.classList.remove("flex");
+                    } else {
+                        singleModeContainer.classList.add("hidden");
+                        singleModeContainer.classList.remove("flex");
+                        listModeContainer.classList.remove("hidden");
+                        listModeContainer.classList.add("flex");
+                    }
+                    render();
+                });
+            });
+
+            btnPrev.addEventListener("click", () => {
+                if (state.currentIndex > 0) {
+                    state.currentIndex--;
+                    render();
+                }
+            });
+
+            btnNext.addEventListener("click", () => {
+                if (state.currentIndex < state.filteredQuestions.length - 1) {
+                    state.currentIndex++;
+                    render();
+                }
+            });
+
+            // Klávesové zkratky pro rychlé ovládání v režimu po jedné otázce
+            document.addEventListener("keydown", (e) => {
+                if (state.viewMode !== "single") return;
+                if (e.key === "ArrowRight") {
+                    if (state.currentIndex < state.filteredQuestions.length - 1) {
+                        state.currentIndex++;
+                        render();
+                    }
+                } else if (e.key === "ArrowLeft") {
+                    if (state.currentIndex > 0) {
+                        state.currentIndex--;
+                        render();
+                    }
+                }
+            });
+        }
+
+        // Filtrování otázek podle tématu
+        function applyFilter() {
+            if (state.currentTopic === "all") {
+                state.filteredQuestions = [...QUESTIONS_DB];
+            } else {
+                state.filteredQuestions = QUESTIONS_DB.filter(q => q.topic === state.currentTopic);
+            }
+            filterCountBadge.textContent = `Počet otázek ve výběru: ${state.filteredQuestions.length}`;
+            updateStats();
+            render();
+        }
+
+        // Zpracování kliknutí na odpověď
+        function handleAnswer(questionId, optionIndex) {
+            // Pokud už je zodpovězeno, neměníme (aby bylo možné se poučit, případně lze resetovat)
+            if (state.userAnswers[questionId] !== undefined) return;
+
+            state.userAnswers[questionId] = optionIndex;
+            try {
+                localStorage.setItem("web_app_quiz_progress", JSON.stringify(state.userAnswers));
+            } catch (e) {}
+
+            updateStats();
+            render();
+        }
+
+        // Aktualizace horních statistik
+        function updateStats() {
+            const totalInView = state.filteredQuestions.length;
+            let answeredInView = 0;
+            let correctInView = 0;
+
+            state.filteredQuestions.forEach(q => {
+                const ans = state.userAnswers[q.id];
+                if (ans !== undefined) {
+                    answeredInView++;
+                    if (ans === q.correct) {
+                        correctInView++;
+                    }
+                }
+            });
+
+            statAnswered.textContent = answeredInView;
+            statTotal.textContent = totalInView;
+
+            const accuracy = answeredInView === 0 ? 0 : Math.round((correctInView / answeredInView) * 100);
+            statAccuracy.textContent = `${accuracy} %`;
+        }
+
+        // Pomocná funkce pro bezpečné zobrazení HTML značek v textu otázky/odpovědi jako kód
+        function formatText(text) {
+            // Escapujeme HTML entity, aby se např. <dialog> nebo <h1> zobrazilo jako text, nikoli vykreslilo jako značka
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        // Vykreslení jedné karty otázky (používá se pro oba režimy)
+        function createQuestionHTML(q, indexNumber, totalNumber) {
+            const userChoice = state.userAnswers[q.id];
+            const isAnswered = userChoice !== undefined;
+            const letters = ["A", "B", "C", "D"];
+
+            const optionsHTML = q.options.map((opt, idx) => {
+                let btnClasses = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 ";
+                let badgeClasses = "w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 ";
+
+                if (!isAnswered) {
+                    btnClasses += "border-slate-200 hover:border-[#17A2A0] hover:bg-teal-50/40 bg-white cursor-pointer";
+                    badgeClasses += "bg-slate-100 text-slate-700";
+                } else {
+                    btnClasses += "cursor-default ";
+                    if (idx === q.correct) {
+                        // Správná odpověď
+                        btnClasses += "border-emerald-500 bg-emerald-50/80 text-emerald-950 font-medium";
+                        badgeClasses += "bg-emerald-600 text-white";
+                    } else if (idx === userChoice && idx !== q.correct) {
+                        // Špatná odpověď zvolená uživatelem
+                        btnClasses += "border-rose-500 bg-rose-50/80 text-rose-950";
+                        badgeClasses += "bg-rose-600 text-white";
+                    } else {
+                        // Ostatní nezvolené možnosti
+                        btnClasses += "border-slate-100 bg-slate-50/50 text-slate-400 opacity-75";
+                        badgeClasses += "bg-slate-200/70 text-slate-500";
+                    }
+                }
+
+                return `
+                    <button 
+                        type="button" 
+                        onclick="handleAnswer(${q.id}, ${idx})" 
+                        ${isAnswered ? "disabled" : ""}
+                        class="${btnClasses}">
+                        <span class="${badgeClasses}">${letters[idx]}</span>
+                        <span class="leading-relaxed text-sm sm:text-base">${formatText(opt)}</span>
+                    </button>
+                `;
+            }).join("");
+
+            // Vysvětlení po zodpovězení
+            let explanationHTML = "";
+            if (isAnswered) {
+                const isCorrect = userChoice === q.correct;
+                const boxStyle = isCorrect 
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-900" 
+                    : "bg-amber-50 border-amber-200 text-amber-950";
+                const statusTitle = isCorrect ? "✓ Správně!" : `✗ Chyba — správná odpověď je ${letters[q.correct]}`;
+
+                explanationHTML = `
+                    <div class="mt-5 p-4 rounded-xl border ${boxStyle} text-sm leading-relaxed animate-fadeIn">
+                        <div class="font-bold mb-1">${statusTitle}</div>
+                        <p>${formatText(q.explanation)}</p>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0B2545]/10 text-[#0B2545]">
+                        ${formatText(q.topicName)}
+                    </span>
+                    <span class="text-xs font-medium text-slate-400">
+                        Otázka #${q.id} (${indexNumber} / ${totalNumber})
+                    </span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-5 leading-snug">
+                    ${formatText(q.question)}
+                </h2>
+                <div class="flex flex-col gap-3">
+                    ${optionsHTML}
+                </div>
+                ${explanationHTML}
+            `;
+        }
+
+        // Hlavní vykreslovací funkce
+        function render() {
+            const total = state.filteredQuestions.length;
+
+            if (total === 0) {
+                questionCard.innerHTML = `<p class="text-center text-slate-500 py-8">Pro vybraný filtr nebyly nalezeny žádné otázky.</p>`;
+                listModeContainer.innerHTML = questionCard.innerHTML;
+                return;
+            }
+
+            if (state.viewMode === "single") {
+                const currentQ = state.filteredQuestions[state.currentIndex];
+                questionCard.innerHTML = createQuestionHTML(currentQ, state.currentIndex + 1, total);
+
+                singleProgressText.textContent = `Otázka ${state.currentIndex + 1} z ${total}`;
+                btnPrev.disabled = state.currentIndex === 0;
+                btnNext.disabled = state.currentIndex === total - 1;
+            } else {
+                listModeContainer.innerHTML = state.filteredQuestions.map((q, idx) => `
+                    <article class="bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-slate-200">
+                        ${createQuestionHTML(q, idx + 1, total)}
+                    </article>
+                `).join("");
+            }
+        }
+
+        // Spuštění aplikace po načtení stránky
+        window.onload = init;
+    </script>
+</body>
+</html>
